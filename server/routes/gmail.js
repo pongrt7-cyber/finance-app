@@ -229,16 +229,81 @@ function merchant(subject, body) {
   return '';
 }
 
-function parseTransactionDate(subject='', body='', fallback='') {
-  const text=normalizeText(subject+' '+body);
-  const months={'ม.ค.':0,'ก.พ.':1,'มี.ค.':2,'เม.ย.':3,'พ.ค.':4,'มิ.ย.':5,'ก.ค.':6,'ส.ค.':7,'ก.ย.':8,'ต.ค.':9,'พ.ย.':10,'ธ.ค.':11};
-  const thai=text.match(/(\d{1,2})\s+(\S+)\s+(\d{2,4})\s*[-\u0e13]\s*(\d{1,2}):(\d{2})(?::(\d{2}))?/);
-  if (thai && months[thai[2]] != null) { let year=Number(thai[3]);if(year<100)year+=2500;if(year>=2400)year-=543;const d=new Date(year,months[thai[2]],Number(thai[1]),Number(thai[4]),Number(thai[5]),Number(thai[6]||0));if(!Number.isNaN(d.getTime()))return d.toISOString();}
-  const english=text.match(/(?:transaction date|transaction datetime|date\s+and\s+time)\s*[::]?\s*([^|\n]{6,60})/i);
-  if(english){const d=new Date(english[1].trim());if(!Number.isNaN(d.getTime()))return d.toISOString();}
-  return fallback;
+function bangkokIso(year, monthIndex, day, hour, minute, second) {
+  year = Number(year);
+  if (year >= 2400) year -= 543;
+  if (year < 100) year += 2500;
+  const utc = Date.UTC(year, Number(monthIndex), Number(day), Number(hour || 0), Number(minute || 0), Number(second || 0)) - (7 * 60 * 60 * 1000);
+  const local = new Date(utc + (7 * 60 * 60 * 1000));
+  if (local.getUTCFullYear() !== year || local.getUTCMonth() !== Number(monthIndex) || local.getUTCDate() !== Number(day)) return null;
+  return new Date(utc).toISOString();
 }
 
+function parseDateParts(value) {
+  const token = normalizeText(value);
+  let m = token.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
+  if (m) return { year: Number(m[1]), month: Number(m[2]) - 1, day: Number(m[3]) };
+  m = token.match(/^(\d{1,2})[/. -](\d{1,2})[/. -](\d{2,4})$/);
+  if (m) return { year: Number(m[3]), month: Number(m[2]) - 1, day: Number(m[1]) };
+
+  const thaiMonths = {
+    'ม.ค.':0,'มกราคม':0,'ก.พ.':1,'กุมภาพันธ์':1,'มี.ค.':2,'มีนาคม':2,'เม.ย.':3,'เมษายน':3,
+    'พ.ค.':4,'พฤษภาคม':4,'มิ.ย.':5,'มิถุนายน':5,'ก.ค.':6,'กรกฎาคม':6,'ส.ค.':7,'สิงหาคม':7,
+    'ก.ย.':8,'กันยายน':8,'ต.ค.':9,'ตุลาคม':9,'พ.ย.':10,'พฤศจิกายน':10,'ธ.ค.':11,'ธันวาคม':11
+  };
+  m = token.match(/^(\d{1,2})\s+(\S+)\s+(\d{2,4})$/);
+  if (m && thaiMonths[m[2]] != null) return { year: Number(m[3]), month: thaiMonths[m[2]], day: Number(m[1]) };
+
+  const englishMonths = { jan:0,january:0,feb:1,february:1,mar:2,march:2,apr:3,april:3,may:4,jun:5,june:5,jul:6,july:6,aug:7,august:7,sep:8,sept:8,september:8,oct:9,october:9,nov:10,november:10,dec:11,december:11 };
+  m = token.match(/^([A-Za-z]{3,9})\s+(\d{1,2}),?\s+(\d{4})$/);
+  if (m && englishMonths[m[1].toLowerCase()] != null) return { year: Number(m[3]), month: englishMonths[m[1].toLowerCase()], day: Number(m[2]) };
+  return null;
+}
+
+function parseTimeParts(value) {
+  const m = String(value || '').match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+  if (!m) return null;
+  const hour = Number(m[1]), minute = Number(m[2]), second = Number(m[3] || 0);
+  if (hour > 23 || minute > 59 || second > 59) return null;
+  return { hour, minute, second, text: String(m[1]).padStart(2, '0') + ':' + m[2] };
+}
+
+function parseTransactionDate(subject = '', body = '') {
+  const text = normalizeText(subject + ' ' + body);
+  const thaiMonths = '(?:ม\\.ค\\.|มกราคม|ก\\.พ\\.|กุมภาพันธ์|มี\\.ค\\.|มีนาคม|เม\\.ย\\.|เมษายน|พ\\.ค\\.|พฤษภาคม|มิ\\.ย\\.|มิถุนายน|ก\\.ค\\.|กรกฎาคม|ส\\.ค\\.|สิงหาคม|ก\\.ย\\.|กันยายน|ต\\.ค\\.|ตุลาคม|พ\\.ย\\.|พฤศจิกายน|ธ\\.ค\\.|ธันวาคม)';
+  let match = text.match(new RegExp('(\\d{1,2})\\s+(' + thaiMonths + ')\\s+(\\d{2,4})\\s*(?:เวลา|time|at|ณ|-)?\\s*(\\d{1,2}:\\d{2}(?::\\d{2})?)', 'i'));
+  if (match) {
+    const date = parseDateParts(match[1] + ' ' + match[2] + ' ' + match[3]);
+    const time = parseTimeParts(match[4]);
+    if (date && time) {
+      const value = bangkokIso(date.year, date.month, date.day, time.hour, time.minute, time.second);
+      if (value) return { value, time: time.text, source: 'transaction' };
+    }
+  }
+
+  match = text.match(/(\d{1,4}[\/.-]\d{1,2}[\/.-]\d{2,4})[ T]+(?:(?:เวลา|time|at)\s*)?(\d{1,2}:\d{2}(?::\d{2})?)/i);
+  if (match) {
+    const date = parseDateParts(match[1]);
+    const time = parseTimeParts(match[2]);
+    if (date && time) {
+      const value = bangkokIso(date.year, date.month, date.day, time.hour, time.minute, time.second);
+      if (value) return { value, time: time.text, source: 'transaction' };
+    }
+  }
+
+  const labelledDate = text.match(/(?:วันที่(?:ทำรายการ)?|วันทำรายการ|transaction date|transaction datetime|date)\s*[:：]?\s*(\d{1,4}[\/.-]\d{1,2}[\/.-]\d{2,4}|\d{1,2}\s+[ก-๙.]+\s+\d{2,4})/i);
+  const labelledTime = text.match(/(?:เวลาทำรายการ|เวลา|transaction time|time)\s*[:：]?\s*(\d{1,2}:\d{2}(?::\d{2})?)/i);
+  if (labelledDate) {
+    const date = parseDateParts(labelledDate[1]);
+    const time = labelledTime ? parseTimeParts(labelledTime[1]) : null;
+    if (date) {
+      const value = bangkokIso(date.year, date.month, date.day, time?.hour || 0, time?.minute || 0, time?.second || 0);
+      if (value) return { value, time: time?.text || null, source: 'transaction' };
+    }
+  }
+
+  return null;
+}
 function transactionScore(from, subject, body, amount, type, parsedDate, merchantName) {
   const t = normalizeText(`${from} ${subject} ${body}`).toLowerCase();
   let score = 0;
@@ -263,7 +328,10 @@ function toCandidate(message) {
   const from = header(h, 'From');
   const headerDate = header(h, 'Date');
   const body = bodyFromPayload(message.payload);
-  const date = parseTransactionDate(subject, body, headerDate);
+  const transactionDate = parseTransactionDate(subject, body);
+  const date = transactionDate?.value || headerDate;
+  const dateSource = transactionDate ? 'transaction' : 'email';
+  const transactionTime = transactionDate?.time || null;
   const bank = detectBank(from, subject, body);
   const amount = parseAmount(subject, body);
   const type = detectType(subject, body);
@@ -277,6 +345,8 @@ function toCandidate(message) {
     subject,
     from,
     date,
+    dateSource,
+    transactionTime,
     bank,
     amount,
     type,
@@ -284,7 +354,7 @@ function toCandidate(message) {
     category: classify(subject, body, parsedMerchant),
     detail: normalizeText(body).slice(0, 1000),
     score,
-    confidence: amount != null && type && !statement && score >= 8 ? 'high' : amount != null && type && !statement && score >= 6 ? 'medium' : 'low'
+    confidence: amount != null && type && !statement && dateSource === 'transaction' && score >= 8 ? 'high' : amount != null && type && !statement && score >= 6 ? 'medium' : 'low'
   };
 }
 
@@ -729,9 +799,12 @@ router.post('/import', async (req, res) => {
     const category = db.prepare('SELECT id FROM categories WHERE name=?').get(candidate.category)
       || db.prepare("SELECT id FROM categories WHERE name='อื่นๆ'").get();
     const parsedDate = dateText(candidate.date || Date.now()) || dateText(Date.now());
-    const parsedTime = candidate.date && !Number.isNaN(new Date(candidate.date).getTime())
+    const explicitTime = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(candidate.transactionTime || ''))
+      ? String(candidate.transactionTime) : null;
+    const hasTrustedTransactionDate = candidate.dateSource === 'transaction' || !candidate.dateSource;
+    const parsedTime = explicitTime || (hasTrustedTransactionDate && candidate.date && !Number.isNaN(new Date(candidate.date).getTime())
       ? new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(candidate.date))
-      : null;
+      : null);
 
     // Cross-source dedupe: a manually recorded expense can represent the same
     // transaction that Gmail discovers later. Keep the user's existing manual
