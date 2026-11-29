@@ -72,10 +72,12 @@ async function loadDashboard() {
 
 function renderCategoryBars(data) {
   const wrap = document.getElementById('categoryBars');
+  if (!wrap) return;
   const totalEl = document.getElementById('categoryTotal');
   const total = data.reduce((sum, category) => sum + Number(category.total || 0), 0);
   if (totalEl) totalEl.textContent = fmt(total);
   const empty = document.getElementById('categoryEmpty');
+  if (!empty) return;
   if (!data.length) {
     wrap.innerHTML = '';
     empty.classList.remove('hidden');
