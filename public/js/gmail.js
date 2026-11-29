@@ -47,11 +47,10 @@
             <div class="gmail-toolbar">
               <div class="gmail-month-row">
                 <select id="gmailMonth" class="field-input gmail-month-select" aria-label="month"></select>
-                <button onclick="fetchGmailMessages()" class="btn-secondary gmail-load-btn">สแกนเดือนนี้</button>
               </div>
               <input id="gmailQuery" class="field-input gmail-query-input" value="" placeholder="ตัวกรองเพิ่มเติม (ไม่บังคับ) เช่น from:scb.co.th">
-              <button onclick="fetchGmailMessages()" class="gmail-fetch-btn">สแกนและนำเข้าอัตโนมัติ</button>
-              <button onclick="openGmailAudit()" class="btn-secondary" style="margin:0">เปิด Gmail Audit Center</button>
+              <button onclick="fetchGmailMessages()" class="gmail-fetch-btn">สแกนและนำเข้ารายการ</button>
+              <details class="gmail-advanced"><summary>ตรวจสอบขั้นสูง</summary><button onclick="openGmailAudit()" class="btn-secondary" style="margin:8px 0 0">ประวัติและตรวจสอบรายการตกหล่น</button></details>
             </div>
             <div id="gmailScanProgress" class="gmail-scan-progress hidden" aria-live="polite">
               <div class="gmail-progress-head">

@@ -47,6 +47,7 @@
       .monthly-list li:last-child{border-bottom:none}.monthly-list .muted{color:var(--muted);font-size:11.5px}
       .monthly-bar{height:8px;background:var(--hairline);border-radius:5px;overflow:hidden;margin-top:5px}.monthly-bar > span{display:block;height:100%;background:var(--brass);border-radius:5px}
       .monthly-actions{display:flex;gap:8px;flex-wrap:wrap}.monthly-actions button{flex:1;min-width:160px}
+      .monthly-more>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between}.monthly-more>summary::-webkit-details-marker{display:none}.monthly-more>summary:after{content:'+';font-size:20px;color:var(--muted)}.monthly-more[open]>summary:after{content:'−'}.monthly-more-content{padding-top:14px}.monthly-extra-section{padding:12px 0;border-top:1px solid var(--hairline)}.monthly-extra-section:first-child{border-top:0}.monthly-extra-section h3{font-size:13px;margin:0 0 10px;color:var(--navy)}
       .mini-table{width:100%;border-collapse:collapse;font-size:12.5px}.mini-table th,.mini-table td{padding:8px 4px;border-bottom:1px dashed var(--hairline);text-align:right}.mini-table th:first-child,.mini-table td:first-child{text-align:left}
       @media(max-width:520px){.monthly-grid{grid-template-columns:1fr 1fr}.monthly-toolbar{flex-wrap:wrap}.monthly-toolbar .field-input{min-width:180px}}
     `;
@@ -76,84 +77,41 @@
 
 
           <div class="card health-card">
-            <div class="card-head"><p class="card-title">สุขภาพการเงินเดือนนี้</p></div>
+            <div class="card-head"><p class="card-title">สรุปการเงินเดือนนี้</p></div>
             <div id="financialHealth"></div>
-          </div>
-          <div class="card plan-card">
-            <div class="card-head"><p class="card-title">แผนการเงินเดือนนี้</p></div>
             <div id="monthlyPlan"></div>
-          </div>
-
-          <div class="card">
-            <div class="card-head"><p class="card-title">วิจัยประจำเดือน</p></div>
-            <div id="monthlyResearch" class="research-box">กำลังวิเคราะห์...</div>
-          </div>
-
-          <div class="card">
-            <div class="card-head"><p class="card-title">สิ่งที่ควรรู้เดือนนี้</p></div>
+            <div id="monthlyForecast"></div>
             <div id="monthlyInsights"></div>
           </div>
+          <div id="monthlyResearch" class="hidden" aria-hidden="true"></div>
 
-          <div class="card">
-            <div class="card-head"><p class="card-title">พยากรณ์สิ้นเดือน</p></div>
-            <div id="monthlyForecast"></div>
-          </div>
-
-          <div class="card">
-            <div class="card-head"><p class="card-title">AI Financial Analyst</p></div>
-            <div id="monthlyAiAnalysis" class="ai-analysis-card">
-              <div class="ai-analysis-empty">กดวิเคราะห์เพื่อให้ AI ช่วยสรุปข้อมูลเดือนนี้</div>
+          <details class="card monthly-more">
+            <summary class="card-title">ข้อมูลเพิ่มเติม</summary>
+            <div class="monthly-more-content">
+              <section class="monthly-extra-section">
+                <h3>วิเคราะห์ด้วย AI</h3>
+                <div id="monthlyAiAnalysis" class="ai-analysis-card"><div class="ai-analysis-empty">กดวิเคราะห์เพื่อให้ AI ช่วยสรุปข้อมูลเดือนนี้</div></div>
+                <button id="monthlyAiAnalyze" class="btn-primary" style="margin-top:10px">วิเคราะห์เดือนนี้ด้วย AI</button>
+              </section>
+              <section class="monthly-extra-section"><h3>สถานะงบประมาณ</h3><div id="monthlyBudgetHealth"></div></section>
+              <section class="monthly-extra-section">
+                <h3>เป้าหมายการออม</h3>
+                <div class="goal-intro">ตั้งเป้าหมายไว้ก่อน แล้วกด <b>เติมเงิน</b> ทุกครั้งที่กันเงินจริง ระบบจะสะสมยอดให้</div>
+                <div id="monthlyGoals"></div>
+                <div class="monthly-goal-form" style="display:grid;grid-template-columns:1.3fr 1fr 1fr auto;gap:8px;margin-top:10px">
+                  <input id="goalName" class="field-input" placeholder="ชื่อเป้าหมาย เช่น เงินสำรอง">
+                  <input id="goalTarget" class="field-input" type="number" min="1" step="0.01" placeholder="เป้าหมาย (฿)">
+                  <input id="goalDate" class="field-input" type="date" aria-label="วันที่เป้าหมาย">
+                  <button id="goalAdd" class="btn-secondary">เพิ่ม</button>
+                </div>
+                <p id="goalStatus" class="field-note" style="margin-bottom:0"></p>
+              </section>
+              <section class="monthly-extra-section"><h3>พฤติกรรมการใช้เงิน</h3><div id="monthlyMetrics"></div></section>
+              <section class="monthly-extra-section"><h3>ค่าใช้จ่ายตามหมวด</h3><div id="monthlyCategories"></div></section>
+              <section class="monthly-extra-section"><h3>ร้านค้าที่มียอดใช้จ่ายสูงสุด</h3><ul id="monthlyMerchants" class="monthly-list"></ul></section>
+              <section class="monthly-extra-section"><h3>แนวโน้ม 12 เดือน</h3><div id="monthlyOverview"></div></section>
             </div>
-            <button id="monthlyAiAnalyze" class="btn-primary" style="margin-top:10px">วิเคราะห์เดือนนี้ด้วย AI</button>
-          </div>
-
-          <div class="card">
-            <div class="card-head"><p class="card-title">สถานะงบประมาณ</p></div>
-            <div id="monthlyBudgetHealth"></div>
-          </div>
-
-          <div class="card">
-            <div class="card-head"><p class="card-title">เป้าหมายการออม</p></div>
-            <div class="goal-intro">ตั้งเป้าหมายไว้ก่อน แล้วกด <b>เติมเงิน</b> ทุกครั้งที่กันเงินเข้าจริง ระบบจะสะสมยอดให้เอง</div>
-            <div id="monthlyGoals"></div>
-            <div class="monthly-goal-form" style="display:grid;grid-template-columns:1.3fr 1fr 1fr auto;gap:8px;margin-top:10px">
-              <input id="goalName" class="field-input" placeholder="ชื่อเป้าหมาย เช่น เงินสำรอง">
-              <input id="goalTarget" class="field-input" type="number" min="1" step="0.01" placeholder="เป้าหมาย (฿)">
-              <input id="goalDate" class="field-input" type="date" aria-label="วันที่เป้าหมาย">
-              <button id="goalAdd" class="btn-secondary">เพิ่ม</button>
-            </div>
-            <p id="goalStatus" class="field-note" style="margin-bottom:0"></p>
-          </div>
-
-          <div class="card">
-            <div class="card-head"><p class="card-title">พฤติกรรมการใช้เงิน</p></div>
-            <div id="monthlyMetrics"></div>
-          </div>
-
-          <div class="card">
-            <div class="card-head"><p class="card-title">ค่าใช้จ่ายตามหมวด</p></div>
-            <div id="monthlyCategories"></div>
-          </div>
-
-          <div class="card">
-            <div class="card-head"><p class="card-title">ร้านค้า / ผู้รับเงินที่มียอดสูงสุด</p></div>
-            <ul id="monthlyMerchants" class="monthly-list"></ul>
-          </div>
-
-          <div class="card">
-            <div class="card-head"><p class="card-title">แนวโน้ม 12 เดือน</p></div>
-            <div id="monthlyOverview"></div>
-          </div>
-
-          <div class="card">
-            <div class="card-head"><p class="card-title">เก็บข้อมูล Gmail ของเดือนนี้</p></div>
-            <p class="field-note" style="margin-top:0">ใช้สำหรับดึงอีเมลธุรกรรมของเดือนที่เลือกโดยตรง ระบบกันรายการซ้ำด้วย Gmail ID</p>
-            <div class="monthly-actions">
-              <button id="monthlyGmailSync" class="btn-primary">สแกนและบันทึก Gmail เดือนนี้</button>
-              <button id="monthlyDashboardBtn" class="btn-secondary">กลับหน้าหลัก</button>
-            </div>
-            <p id="monthlyGmailStatus" class="field-note"></p>
-          </div>
+          </details>
         </section>`);
     }
     document.getElementById('monthlyPrev')?.addEventListener('click', () => {
@@ -167,8 +125,6 @@
     document.getElementById('monthlySelect')?.addEventListener('change', e => {
       selectedMonth = e.target.value; renderMonthly();
     });
-    document.getElementById('monthlyGmailSync')?.addEventListener('click', syncGmailMonth);
-    document.getElementById('monthlyDashboardBtn')?.addEventListener('click', () => switchView('dashboard'));
     document.getElementById('goalAdd')?.addEventListener('click', addGoal);
     document.getElementById('monthlyAiAnalyze')?.addEventListener('click', runAiMonthlyAnalysis);
     populateMonthSelect();
@@ -201,7 +157,7 @@
     if (select) select.value = selectedMonth;
     try {
       const d = await API.get(`/monthly/month/${selectedMonth}`);
-      document.getElementById('monthlyTitle').textContent = `วิเคราะห์ ${d.monthLabel}`;
+      document.getElementById('monthlyTitle').textContent = `ปฏิทิน ${d.monthLabel}`;
       document.getElementById('monthlyIncome').textContent = money(d.income);
       document.getElementById('monthlyExpense').textContent = money(d.expense);
       document.getElementById('monthlyRemaining').textContent = money(d.remaining);
@@ -209,7 +165,6 @@
       setChange('monthlyIncomeChange', d.changes.incomePct, 'รายรับ');
       setChange('monthlyExpenseChange', d.changes.expensePct, 'รายจ่าย');
       setChange('monthlyRemainingChange', d.changes.remainingPct, 'คงเหลือ');
-      document.getElementById('monthlyResearch').textContent = d.research;
       renderHealth(d.financialHealth);
       renderMonthlyPlan(d.monthlyPlan);
       renderForecast(d);
@@ -217,8 +172,8 @@
       renderGoals(d);
       const insights = d.insights || [];
       document.getElementById('monthlyInsights').innerHTML = insights.length
-        ? insights.map(x => `<div class="insight-item ${esc(x.type)}"><div class="insight-title">${esc(x.title)}</div><div class="insight-text">${esc(x.text)}</div></div>`).join('')
-        : '<p class="empty-note">ยังไม่มีข้อมูลเพียงพอสำหรับสร้าง insight</p>';
+        ? insights.slice(0, 2).map(x => `<div class="insight-item ${esc(x.type)}"><div class="insight-title">${esc(x.title)}</div><div class="insight-text">${esc(x.text)}</div></div>`).join('')
+        : '<p class="empty-note">ยังไม่มีข้อมูลเพียงพอสำหรับคำแนะนำ</p>';
       document.getElementById('monthlyMetrics').innerHTML = [
         ['จำนวนธุรกรรม', `${d.transactionCount.toLocaleString('th-TH')} รายการ`],
         ['วันที่มีการใช้จ่าย', `${d.activeDays.toLocaleString('th-TH')} วัน`],
@@ -230,7 +185,7 @@
       renderMerchants(d.merchants);
       renderOverview();
     } catch (e) {
-      document.getElementById('monthlyResearch').textContent = e.message;
+      showToast(e.message, 'error');
     }
   }
 
@@ -429,38 +384,6 @@
     } catch (e) { document.getElementById('monthlyOverview').innerHTML = `<p class="empty-note">${esc(e.message)}</p>`; }
   }
 
-  async function syncGmailMonth() {
-    const status = document.getElementById('monthlyGmailStatus');
-    const btn = document.getElementById('monthlyGmailSync');
-    btn.disabled = true;
-    status.textContent = 'กำลังตรวจสอบ Gmail...';
-    try {
-      const sRes = await fetch('/api/gmail/status');
-      const s = await sRes.json();
-      if (!s.connected) throw new Error('ยังไม่ได้เชื่อมต่อ Gmail');
-      const [y,m] = selectedMonth.split('-').map(Number);
-      const from = `${selectedMonth}-01`;
-      const next = new Date(y, m, 1);
-      const to = `${next.getFullYear()}-${String(next.getMonth()+1).padStart(2,'0')}-01`;
-      const res = await fetch(`/api/gmail/messages?from=${from}&to=${to}&limit=100`);
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Gmail scan failed');
-      let saved=0, duplicate=0, review=Array.isArray(data.review) ? data.review.length : 0;
-      for (const candidate of data.messages || []) {
-        if (candidate.confidence !== 'high') { review++; continue; }
-        const r = await fetch('/api/gmail/import', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({candidate}) });
-        const payload = await r.json().catch(() => ({}));
-        if (r.ok && payload.duplicate) duplicate++;
-        else if (r.ok) saved++;
-        else review++;
-      }
-      status.textContent = `ตรวจ ${data.scanned || 0} อีเมล · บันทึกใหม่ ${saved} · ซ้ำ ${duplicate} · ต้องตรวจสอบ ${review}`;
-      await renderMonthly();
-      if (typeof loadDashboard === 'function') loadDashboard();
-    } catch (e) {
-      status.textContent = e.message;
-    } finally { btn.disabled = false; }
-  }
 
   document.addEventListener('DOMContentLoaded', buildUI);
 })();

@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1E2A44">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
-<link rel="stylesheet" href="css/style.css?v=20261002-nav2">
+<link rel="stylesheet" href="css/style.css?v=20261130-clean1">
 <link rel="stylesheet" href="css/income.css">
 </head>
 <body>
@@ -56,13 +56,6 @@
         <p class="ticket-sub">ใช้ได้อีกวันละ ~<b id="dashDailyBudget">฿0</b></p>
       </div>
 
-      <div class="dashboard-summary">
-        <div class="dashboard-stat"><span>รายรับ</span><b id="dashIncome">฿0</b></div>
-        <div class="dashboard-stat"><span>รายจ่าย</span><b id="dashExpense">฿0</b></div>
-        <div class="dashboard-stat"><span>เหลือ</span><b id="dashRemainStat">฿0</b></div>
-        <div class="dashboard-stat"><span>เงินเหลือ</span><b id="dashSavingsPct">0%</b></div>
-      </div>
-
       <div class="quick-actions">
         <button class="qa-btn qa-expense" onclick="openAddTxn('expense')">
           <span class="qa-icon">−</span> บันทึกรายจ่าย
@@ -77,14 +70,6 @@
         <div id="budgetList" class="budget-list"></div>
       </div>
 
-      <div class="card">
-        <div class="card-head category-card-head">
-          <p class="card-title">รายจ่ายตามหมวด</p>
-          <p class="category-total mono" id="categoryTotal">฿0</p>
-        </div>
-        <div id="categoryBars" class="category-bars"></div>
-        <p id="categoryEmpty" class="empty-note hidden">ยังไม่มีรายจ่ายเดือนนี้</p>
-      </div>
 
     </section>
 
@@ -146,11 +131,8 @@
     <button class="nav-btn active" data-view="dashboard">
       <span class="nav-icon">⌂</span><span>หน้าหลัก</span>
     </button>
-    <button class="nav-btn" data-view="stats">
-      <span class="nav-icon">▤</span><span>สถิติ</span>
-    </button>
     <button class="nav-btn" data-view="monthly">
-      <span class="nav-icon">◫</span><span>รายเดือน</span>
+      <span class="nav-icon">▦</span><span>ปฏิทิน</span>
     </button>
     <button class="nav-btn" data-view="gmail">
       <span class="nav-icon">✉</span><span>Gmail</span>
@@ -230,10 +212,10 @@
 
   <script src="js/api.js"></script>
   <script src="js/toast.js"></script>
-  <script src="js/app.js?v=20261003-ui3"></script>
-  <script src="js/gmail.js?v=20261003-ui3"></script>
+  <script src="js/app.js?v=20261130-clean1"></script>
+  <script src="js/gmail.js?v=20261130-clean1"></script>
   <script src="js/gmail-audit.js?v=20261002-ui2"></script>
-  <script src="js/monthly.js?v=20261002-ui2"></script>
-  <script src="js/calendar.js?v=20261129-calendar1"></script>
+  <script src="js/monthly.js?v=20261130-clean1"></script>
+  <script src="js/calendar.js?v=20261130-clean1"></script>
 </body>
 </html>
