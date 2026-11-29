@@ -684,7 +684,7 @@ router.get('/messages', async (req, res) => {
         // from the email as the final month boundary so adjacent-month emails stay out.
         if (from && to && candidate.date) {
           const targetMonth = from.slice(0, 7);
-          const transactionMonth = String(candidate.date).slice(0, 7);
+          const transactionMonth = (dateText(candidate.date) || '').slice(0, 7);
           if (transactionMonth !== targetMonth) continue;
         }
         const statement = /monthly statement|account statement|trade statement|order history|ใบแจ้งยอด|สรุปรายการลงทุน/i.test(`${candidate.subject} ${candidate.detail}`);
