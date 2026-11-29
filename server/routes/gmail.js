@@ -690,7 +690,7 @@ router.get('/messages', async (req, res) => {
         const statement = /monthly statement|account statement|trade statement|order history|ใบแจ้งยอด|สรุปรายการลงทุน/i.test(`${candidate.subject} ${candidate.detail}`);
         const transactionEvidence = /successfully|processed successfully|transaction date|amount\s*:/i.test(candidate.detail || '') || /payment|transfer|transaction|เงินเข้า|เงินออก|โอน|ชำระ|จ่าย|ถอน|ฝาก|ซื้อ|รายการ/i.test(`${candidate.subject || ''} ${candidate.detail || ''}`);
         if (candidate.amount != null && candidate.type && candidate.bank && !statement && transactionEvidence) {
-          if (candidate.score >= 8) candidate.confidence = 'high';
+          if (candidate.score >= 8 && candidate.dateSource === 'transaction') candidate.confidence = 'high';
           else if (candidate.score >= 6) candidate.confidence = 'medium';
           else candidate.confidence = 'low';
           if (candidate.confidence === 'high') candidates.push(candidate);
@@ -801,8 +801,7 @@ router.post('/import', async (req, res) => {
     const parsedDate = dateText(candidate.date || Date.now()) || dateText(Date.now());
     const explicitTime = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(candidate.transactionTime || ''))
       ? String(candidate.transactionTime) : null;
-    const hasTrustedTransactionDate = candidate.dateSource === 'transaction' || !candidate.dateSource;
-    const parsedTime = explicitTime || (hasTrustedTransactionDate && candidate.date && !Number.isNaN(new Date(candidate.date).getTime())
+    const parsedTime = explicitTime || (!candidate.dateSource && candidate.date && !Number.isNaN(new Date(candidate.date).getTime())
       ? new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(candidate.date))
       : null);
 
