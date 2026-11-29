@@ -47,6 +47,7 @@
       .monthly-list li:last-child{border-bottom:none}.monthly-list .muted{color:var(--muted);font-size:11.5px}
       .monthly-bar{height:8px;background:var(--hairline);border-radius:5px;overflow:hidden;margin-top:5px}.monthly-bar > span{display:block;height:100%;background:var(--brass);border-radius:5px}
       .monthly-actions{display:flex;gap:8px;flex-wrap:wrap}.monthly-actions button{flex:1;min-width:160px}
+      .monthly-more>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between}.monthly-more>summary::-webkit-details-marker{display:none}.monthly-more>summary:after{content:'+';font-size:20px;color:var(--muted)}.monthly-more[open]>summary:after{content:'−'}.monthly-more-content{padding-top:14px}.monthly-extra-section{padding:12px 0;border-top:1px solid var(--hairline)}.monthly-extra-section:first-child{border-top:0}.monthly-extra-section h3{font-size:13px;margin:0 0 10px;color:var(--navy)}
       .mini-table{width:100%;border-collapse:collapse;font-size:12.5px}.mini-table th,.mini-table td{padding:8px 4px;border-bottom:1px dashed var(--hairline);text-align:right}.mini-table th:first-child,.mini-table td:first-child{text-align:left}
       @media(max-width:520px){.monthly-grid{grid-template-columns:1fr 1fr}.monthly-toolbar{flex-wrap:wrap}.monthly-toolbar .field-input{min-width:180px}}
     `;
@@ -156,7 +157,7 @@
     if (select) select.value = selectedMonth;
     try {
       const d = await API.get(`/monthly/month/${selectedMonth}`);
-      document.getElementById('monthlyTitle').textContent = `วิเคราะห์ ${d.monthLabel}`;
+      document.getElementById('monthlyTitle').textContent = `ปฏิทิน ${d.monthLabel}`;
       document.getElementById('monthlyIncome').textContent = money(d.income);
       document.getElementById('monthlyExpense').textContent = money(d.expense);
       document.getElementById('monthlyRemaining').textContent = money(d.remaining);
