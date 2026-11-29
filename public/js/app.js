@@ -274,12 +274,19 @@ function renderIncomeEntries(entries) {
   const wrap = document.getElementById('incomeEntryList');
   if (!wrap) return;
   const labels = { salary:'เงินเดือนหลัก', side:'รายได้เสริม', freelance:'ฟรีแลนซ์', bonus:'โบนัส', refund:'เงินคืน', other:'รายรับอื่นๆ' };
-  wrap.innerHTML = entries.length ? entries.map(e => `
-    <div class="income-entry-row">
-      <div><b>${e.title || labels[e.type] || 'รายรับ'}</b><small>${e.income_date} · ${labels[e.type] || 'รายรับอื่นๆ'}</small></div>
-      <strong class="mono pos">+${fmt(e.amount)}</strong>
-      ${e.locked ? '<span class="income-lock">ล็อก</span>' : `<button type="button" class="income-delete" onclick="deleteIncome(${e.id})">ลบ</button>`}
-    </div>`).join('') : '<p class="empty-note">ยังไม่มีรายรับเพิ่มเติมในเดือนนี้</p>';
+  // This list is specifically for entries the user typed into the app.
+  // Gmail-imported credits remain available in Gmail/import history, not mixed here.
+  const manualEntries = (entries || []).filter(e => e.source === 'manual' || e.source === 'legacy');
+  const manualTotal = manualEntries.reduce((sum, e) => sum + Number(e.amount || 0), 0);
+  wrap.innerHTML = `
+    <div class="income-list-heading">รายการที่บันทึกเอง <span>${manualEntries.length} รายการ · ${fmt(manualTotal)}</span></div>
+    ${manualEntries.length ? manualEntries.map(e => `
+      <div class="income-entry-row">
+        <div><b>${escHtml(e.title || labels[e.type] || 'รายรับ')}</b><small>${escHtml(e.income_date)} · ${labels[e.type] || 'รายรับอื่นๆ'}</small></div>
+        <strong class="mono pos">+${fmt(e.amount)}</strong>
+        ${e.locked ? '<span class="income-lock">ล็อก</span>' : `<button type="button" class="income-delete" onclick="deleteIncome(${e.id})">ลบ</button>`}
+      </div>`).join('') : '<p class="empty-note">ยังไม่มีรายการที่บันทึกเองในเดือนนี้</p>'}
+  `;
 }
 
 /* ---------------- Save expense ---------------- */

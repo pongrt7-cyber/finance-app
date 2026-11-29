@@ -1,0 +1,127 @@
+:root {
+  --navy:#07111f; --navy-deep:#040914; --cream:#0a1424; --cream-card:rgba(15,29,49,.88);
+  --ink-red:#ff647c; --ink-red-bg:rgba(255,100,124,.12);
+  --ink-green:#45e0b0; --ink-green-bg:rgba(69,224,176,.12);
+  --brass:#55d9ff; --charcoal:#e8f2ff; --hairline:rgba(128,176,214,.18); --muted:#8ca4bd;
+  color-scheme:dark;
+}
+html { background:#050b16; }
+body {
+  color:#e8f2ff; background:
+    radial-gradient(ellipse at 12% -8%,rgba(25,121,190,.24),transparent 38%),
+    radial-gradient(ellipse at 95% 22%,rgba(25,72,140,.18),transparent 32%),
+    linear-gradient(145deg,#050b16 0%,#091628 52%,#07101e 100%);
+  min-height:100vh;
+}
+#app { max-width:980px; padding-top:22px; }
+.topbar { background:rgba(5,12,24,.88); backdrop-filter:blur(18px); border-bottom:1px solid rgba(85,217,255,.22); box-shadow:0 8px 30px rgba(0,0,0,.22); }
+.topbar h1 { color:#f2f8ff; letter-spacing:.6px; }
+.latest-box-btn { border-color:rgba(85,217,255,.2); background:rgba(85,217,255,.07); }
+.latest-box-icon,.latest-box-amount { color:#55d9ff; }
+.latest-box-copy small { color:#8ca4bd; }
+.latest-box-panel,.modal-sheet { color:#e8f2ff; background:rgba(10,22,39,.97); border:1px solid rgba(85,217,255,.2); box-shadow:0 24px 70px rgba(0,0,0,.48); backdrop-filter:blur(20px); }
+.ticket {
+  border:1px solid rgba(85,217,255,.34); border-radius:20px; padding:26px 22px 20px;
+  background:linear-gradient(125deg,rgba(15,49,77,.98),rgba(8,21,40,.98) 62%,rgba(17,37,67,.98));
+  box-shadow:0 18px 50px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.08);
+}
+.ticket::before { border-color:rgba(85,217,255,.22); }
+.ticket-notch { background:#081426; }
+.ticket-label { color:#66dcff; letter-spacing:1.1px; text-transform:uppercase; }
+.ticket-amount { color:#f5fbff; text-shadow:0 0 28px rgba(85,217,255,.22); font-size:clamp(32px,6vw,44px); }
+.ticket-row { color:#a8bfd5; }
+.ticket-row b { color:#f4fbff; }
+.ticket-bar { background:rgba(255,255,255,.1); }
+.ticket-bar-fill { background:linear-gradient(90deg,#2da9ff,#55e4ce); box-shadow:0 0 14px rgba(85,217,255,.5); }
+.ticket-sub { color:#91abc4; }
+.ticket-sub b { color:#66dcff; }
+.quick-actions { gap:12px; }
+.qa-btn { border-radius:13px; min-height:52px; box-shadow:0 8px 22px rgba(0,0,0,.2); transition:transform .18s ease,filter .18s ease; }
+.qa-btn:active { transform:translateY(1px) scale(.99); }
+.qa-expense { background:linear-gradient(120deg,#a92d51,#e34d6c); }
+.qa-income { background:linear-gradient(120deg,#087e80,#19b995); }
+.card,.dashboard-stat {
+  color:#e8f2ff; background:linear-gradient(145deg,rgba(16,32,53,.92),rgba(10,22,39,.94));
+  border:1px solid rgba(128,176,214,.17); border-radius:16px;
+  box-shadow:0 12px 32px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.025);
+}
+.card-title,.latest-box-head strong,.latest-item-title { color:#e9f5ff; }
+.dashboard-stat span,.field-label,.field-note,.ledger-sub,.latest-item-meta { color:#8ca4bd; }
+.dashboard-stat b,.category-total,.stat-value { color:#ccecff; }
+.dashboard-stat:nth-child(2) b { color:#ff8194; }
+.dashboard-stat:nth-child(3) b,.dashboard-stat:nth-child(4) b { color:#58e4b9; }
+.category-bars { gap:13px; }
+.cat-bar-name { color:#9cb2c8; }
+.cat-bar-track,.budget-track,.stat-cell,.monthly-stat,.forecast-stat,.forecast-scenario,.health-score { background:rgba(122,160,195,.11); }
+.cat-bar-fill,.monthly-bar>span,.goal-card-bar span { background:linear-gradient(90deg,#258bdb,#55d9ff); }
+.bottomnav { background:rgba(5,13,25,.94); border-top:1px solid rgba(85,217,255,.18); backdrop-filter:blur(18px); box-shadow:0 -10px 30px rgba(0,0,0,.22); }
+.nav-btn { color:#7892ab; }
+.nav-btn.active { color:#62dcff; }
+.nav-icon { font-size:19px; }
+.segmented { background:rgba(110,148,184,.12); border:1px solid rgba(128,176,214,.13); }
+.seg-btn { color:#91a9c0; }
+.seg-btn.active,.modal-tab.active { background:linear-gradient(120deg,#116ca6,#138e9d); color:white; box-shadow:0 4px 14px rgba(25,157,201,.2); }
+.field-input { color:#edf7ff; background:rgba(4,14,27,.72); border:1px solid rgba(128,176,214,.24); border-radius:10px; }
+.field-input::placeholder { color:#617b94; }
+.field-input:focus { border-color:#55d9ff; box-shadow:0 0 0 3px rgba(85,217,255,.1); }
+.tag-btn { color:#b7cadd; background:rgba(255,255,255,.04); border-color:rgba(128,176,214,.2); }
+.tag-btn.active { color:#06121e; background:#55d9ff; border-color:#55d9ff; }
+.btn-primary { color:#06121e; background:linear-gradient(110deg,#55d9ff,#58e3c0); box-shadow:0 8px 22px rgba(40,180,209,.18); }
+.btn-secondary { color:#bfeeff; background:rgba(85,217,255,.08); border:1px solid rgba(85,217,255,.24); }
+.modal-overlay { background:rgba(1,6,14,.78); backdrop-filter:blur(8px); }
+.modal-sheet { border-radius:20px; }
+.modal-tab { color:#9cb3c9; background:rgba(120,160,195,.12); }
+.modal-close,.latest-box-close { color:#9cb3c9; }
+.latest-item { border-color:rgba(128,176,214,.14); }
+.latest-item-actions button { color:#ccecff; background:rgba(255,255,255,.05); border-color:rgba(128,176,214,.22); }
+.latest-item-actions .latest-delete { color:#ff8295; border-color:rgba(255,100,124,.25); background:rgba(255,100,124,.08); }
+.income-entry-list { border-color:rgba(128,176,214,.18); }
+.income-entry-row { border-color:rgba(128,176,214,.15); }
+.income-entry-row b { color:#edf7ff; }
+.income-entry-row .pos { color:#59e4ba; }
+.income-lock { color:#9bb1c7; background:rgba(128,176,214,.1); }
+.income-delete { color:#ff8798; background:rgba(255,100,124,.1); border:1px solid rgba(255,100,124,.22); }
+.income-list-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:20px 0 4px; color:#e9f5ff; font-size:13px; font-weight:700; }
+.income-list-heading span { color:#55d9ff; font:600 11px 'IBM Plex Mono',monospace; }
+.income-entry-row { padding:13px 2px; }
+.income-entry-row small { color:#839db6; }
+.income-entry-row .pos { font-size:13px; }
+.category-menu { background:#0b1a2d; border-color:rgba(85,217,255,.2); }
+.category-option { color:#dcecff; }
+.category-option:hover,.category-option:focus { background:rgba(85,217,255,.12); color:#fff; }
+.category-create { border-color:rgba(128,176,214,.15); color:#65dcff; }
+.gmail-scan-progress,.gmail-connect-card,.gmail-info-box,.gmail-chip,.goal-card,.ai-analysis-card,.research-box,.insight-item,.goal-intro {
+  color:#dcecff; background:rgba(12,27,46,.9); border-color:rgba(128,176,214,.18);
+}
+.gmail-progress-copy strong,.gmail-progress-percent,.gmail-status-text,.gmail-page-head h2,.gmail-chip b { color:#e8f6ff; }
+.gmail-progress-copy span,.gmail-progress-foot,.gmail-page-head p { color:#8ca4bd; }
+.gmail-progress-spinner { border-color:rgba(128,176,214,.2); border-top-color:#55d9ff; }
+.gmail-progress-track { background:rgba(128,176,214,.16); }
+.gmail-progress-bar { background:linear-gradient(90deg,#218fe0,#55d9ff); }
+.gmail-fetch-btn { background:linear-gradient(110deg,#126da4,#118e9b); }
+.gmail-fetch-btn:hover { background:linear-gradient(110deg,#1784c5,#15a9b5); }
+.gmail-chip { border-color:rgba(128,176,214,.18); color:#9fb6cb; }
+.ai-analysis-section,.monthly-extra-section { border-color:rgba(128,176,214,.15); }
+.ai-analysis-section h3,.monthly-extra-section h3,.goal-card-name { color:#e5f3ff; }
+.ai-analysis-line,.ai-analysis-text,.goal-card-meta,.forecast-note { color:#9bb1c7; }
+.health-score { background:rgba(85,217,255,.08); }
+.health-level { color:#e8f6ff; }
+.health-factors span { background:rgba(128,176,214,.1); color:#9bb1c7; }
+.plan-stats>div,.forecast-scenario { background:rgba(128,176,214,.08); }
+.plan-stats span,.forecast-stat .label,.monthly-stat .label { color:#91a9c0; }
+.plan-stats b,.monthly-stat .value,.forecast-stat .value { color:#dff4ff; }
+.metric-row,.monthly-list li,.mini-table th,.mini-table td { border-color:rgba(128,176,214,.15); }
+.metric-row b,.monthly-list b { color:#dff4ff; }
+.toast { background:#0d2942; border:1px solid rgba(85,217,255,.25); }
+.toast.success { background:#0d3b37; }
+.toast.error { background:#451c2b; }
+@media(max-width:560px) {
+  #app { padding:16px 12px 10px; }
+  .ticket { padding:23px 17px 18px; }
+  .card { padding:14px; }
+  .latest-box-btn { max-width:55vw; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .card,.ticket { animation:surfaceIn .42s ease both; }
+  @keyframes surfaceIn { from { opacity:.65; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+}
