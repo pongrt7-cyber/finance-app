@@ -276,7 +276,7 @@ function renderIncomeEntries(entries) {
   const labels = { salary:'เงินเดือนหลัก', side:'รายได้เสริม', freelance:'ฟรีแลนซ์', bonus:'โบนัส', refund:'เงินคืน', other:'รายรับอื่นๆ' };
   // This list is specifically for entries the user typed into the app.
   // Gmail-imported credits remain available in Gmail/import history, not mixed here.
-  const manualEntries = (entries || []).filter(e => e.source === 'manual');
+  const manualEntries = (entries || []).filter(e => e.source === 'manual' || e.source === 'legacy');
   const manualTotal = manualEntries.reduce((sum, e) => sum + Number(e.amount || 0), 0);
   wrap.innerHTML = `
     <div class="income-list-heading">รายการที่บันทึกเอง <span>${manualEntries.length} รายการ · ${fmt(manualTotal)}</span></div>
