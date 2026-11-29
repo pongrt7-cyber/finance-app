@@ -650,17 +650,21 @@ router.get('/messages', async (req, res) => {
       ? [`${requested}${dateFilter}`]
       : bankQueries.map(q => `${q}${recentFilter}${dateFilter}`);
 
+    const scanStartedAt = Date.now();
     const ids = new Map();
     setScanProgress(scanId, { stage: 'ค้นหา', message: 'กำลังค้นหา Gmail จากแต่ละแหล่ง...', percent: 5, current: 0, total: queries.length, scanId });
-    for (let qi = 0; qi < queries.length; qi++) {
-      const q = queries[qi];
+    // The four independent bank searches do not depend on each other. Run them
+    // concurrently to avoid adding four network round-trips to every scan.
+    const searchResults = await Promise.all(queries.map((q, qi) => {
       setScanProgress(scanId, {
         stage: 'ค้นหา',
         message: `กำลังค้นหาแหล่งที่ ${qi + 1}/${queries.length}`,
         percent: Math.min(10 + Math.round((qi / queries.length) * 25), 35),
         current: qi + 1, total: queries.length, scanId
       });
-      const found = await listMessages(gmail, q, 100);
+      return listMessages(gmail, q, 100);
+    }));
+    for (const found of searchResults) {
       for (const [id, message] of found) ids.set(id, message);
     }
 
@@ -743,9 +747,10 @@ router.get('/messages', async (req, res) => {
       }
     };
 
-    // Keep concurrency low for one Gmail user. Large historical scans use one worker
-    // to avoid bursty traffic; small scans can use two workers safely.
-    const concurrency = Math.min(messages.length > 80 ? 1 : 2, messages.length || 1);
+    // Fetch full message payloads concurrently. A single worker made historical
+    // scans take close to one network round-trip per email (often 1+ minute).
+    // Keep a modest cap to improve latency without creating a Gmail API burst.
+    const concurrency = Math.min(messages.length > 80 ? 5 : 3, messages.length || 1);
     await Promise.all(Array.from({ length: concurrency }, () => worker()));
 
     if (workerError) throw workerError;
@@ -769,7 +774,10 @@ router.get('/messages', async (req, res) => {
     // can otherwise crowd out another bank such as SCB completely.
     candidates.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
     reviewCandidates.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
-    const result = { messages: candidates.slice(0, 500), review: reviewCandidates.slice(0, 500), scanned: ids.size };
+    const result = { messages: candidates.slice(0, 500), review: reviewCandidates.slice(0, 500), scanned: ids.size,
+      scanDiagnostics: { elapsedMs: Date.now() - scanStartedAt, fetched: processed, skippedAlreadyImported: importedIds.size,
+        candidates: candidates.length, review: reviewCandidates.length } };
+    console.info('Gmail scan completed:', result.scanDiagnostics);
     setScanProgress(scanId, {
       status: 'done', stage: 'เสร็จสิ้น',
       message: `วิเคราะห์เสร็จแล้ว พบรายการพร้อมนำเข้า ${result.messages.length} รายการ`,
