@@ -386,7 +386,7 @@
     const m = state.messages[i];
     if (!m?.amount) return;
     const type = m.type === 'income' ? 'รายรับ' : 'รายจ่าย';
-    const ok = confirm(`ยืนยันรายการนี้หรือไม่?\n\n${type}: ${Number(m.amount).toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท\nธนาคาร: ${bankName(m.bank)}\n${m.merchant || m.category}\n\nระบบจะบันทึกเข้าบัญชีเมื่อกด OK`);
+    const ok = confirm(`ยืนยันรายการนี้หรือไม่?\n\n${type}: ${Number(m.amount).toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท\nธนาคาร: ${bankName(m.bank)}\n${m.merchant || m.category}\n${candidateDateLabel(m)}\n\nระบบจะบันทึกเข้าบัญชีเมื่อกด OK`);
     if (!ok) return;
     try {
       const result = await gmailFetch('/import', { method: 'POST', body: JSON.stringify({ candidate: m }) });
