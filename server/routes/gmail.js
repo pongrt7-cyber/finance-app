@@ -837,7 +837,12 @@ router.post('/import', async (req, res) => {
     }
 
     const fingerprint = importFingerprint(candidate);
-    const fingerprintMatch = db.prepare('SELECT id FROM imported_emails WHERE fingerprint=? LIMIT 1').get(fingerprint);
+    // libsql 0.5.x throws when null is passed as a positional bind value.
+    // A missing fingerprint is expected when the email lacks a precise date or merchant;
+    // the Gmail ID, cross-source, and legacy-expense checks below still protect imports.
+    const fingerprintMatch = fingerprint
+      ? db.prepare('SELECT id FROM imported_emails WHERE fingerprint=? LIMIT 1').get(fingerprint)
+      : null;
     if (fingerprintMatch) return res.json({ success: true, duplicate: true, message: 'ตรวจพบธุรกรรมซ้ำจากข้อมูลรายการ' });
 
     if (candidate.type === 'income') {
