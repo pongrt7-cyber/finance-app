@@ -514,6 +514,16 @@ router.get('/oauth2callback', async (req, res) => {
     }
     db.prepare("INSERT INTO settings(key,value) VALUES('gmail_email',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value")
       .run(email);
+    setSetting('gmail_token_status', 'active');
+    // Re-establish Gmail push after OAuth succeeds. A watch failure must not
+    // invalidate the Gmail connection; expose it separately in status/logs.
+    try {
+      const watch = await gmailPush.startGmailPushWatch();
+      console.log('Gmail push watch after OAuth:', watch);
+    } catch (watchError) {
+      setSetting('gmail_push_status', 'error');
+      console.error('Could not start Gmail push watch after OAuth:', watchError.message);
+    }
     res.redirect('/?gmail=connected');
   } catch (error) {
     console.error('Gmail OAuth callback failed:', error.response?.data || error.message || error);
