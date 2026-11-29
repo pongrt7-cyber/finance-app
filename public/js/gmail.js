@@ -339,6 +339,19 @@
     return ({ ttb: 'ttb', kplus: 'K PLUS', scb: 'SCB' })[bank] || 'ไม่ทราบธนาคาร';
   }
 
+  function candidateDateLabel(candidate) {
+    if (!candidate?.date) return 'ไม่พบวันที่ธุรกรรม';
+    const date = new Date(candidate.date);
+    if (Number.isNaN(date.getTime())) return String(candidate.date);
+    const label = candidate.dateSource === 'transaction' && candidate.transactionTime
+      ? date.toLocaleString('th-TH', { timeZone: 'Asia/Bangkok', dateStyle: 'medium', timeStyle: 'short' })
+      : date.toLocaleDateString('th-TH', { timeZone: 'Asia/Bangkok', dateStyle: 'medium' });
+    const source = candidate.dateSource === 'transaction'
+      ? (candidate.transactionTime ? 'เวลาจากรายละเอียดธุรกรรม' : 'วันที่จากรายละเอียดธุรกรรม · ไม่พบเวลา')
+      : 'อิงวันที่ได้รับอีเมล · ต้องตรวจสอบวัน/เวลาก่อนบันทึก';
+    return label + ' · ' + source;
+  }
+
   function render() {
     const box = document.getElementById('gmailResults');
     const reviewItems = state.review || [];
@@ -356,7 +369,7 @@
           <div><strong>${esc(m.subject || '(ไม่มีหัวข้อ)')}</strong><div style="font-size:12px;color:#64748b;margin-top:4px">${esc(bankName(m.bank))} · ${esc(m.from)}</div></div>
           <strong style="white-space:nowrap">${Number(m.amount).toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท</strong>
         </div>
-        <div style="font-size:13px;color:#6b7280;margin:6px 0">${esc(m.date || '')}</div>
+        <div style="font-size:13px;color:#6b7280;margin:6px 0">${esc(candidateDateLabel(m))}</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">
           <span>${m.type === 'income' ? 'รายรับ' : 'รายจ่าย'}</span>
           <span>· ${esc(m.category)}</span>
@@ -373,7 +386,7 @@
     const m = state.messages[i];
     if (!m?.amount) return;
     const type = m.type === 'income' ? 'รายรับ' : 'รายจ่าย';
-    const ok = confirm(`ยืนยันรายการนี้หรือไม่?\n\n${type}: ${Number(m.amount).toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท\nธนาคาร: ${bankName(m.bank)}\n${m.merchant || m.category}\n\nระบบจะบันทึกเข้าบัญชีเมื่อกด OK`);
+    const ok = confirm(`ยืนยันรายการนี้หรือไม่?\n\n${type}: ${Number(m.amount).toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท\nธนาคาร: ${bankName(m.bank)}\n${m.merchant || m.category}\n${candidateDateLabel(m)}\n\nระบบจะบันทึกเข้าบัญชีเมื่อกด OK`);
     if (!ok) return;
     try {
       const result = await gmailFetch('/import', { method: 'POST', body: JSON.stringify({ candidate: m }) });
