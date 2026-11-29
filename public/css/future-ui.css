@@ -62,7 +62,7 @@ body { font-family:'Sarabun',sans-serif; letter-spacing:0; }
 }
 .nav-btn { color:#929a92; padding:9px 0 8px; gap:4px; font-size:11px; }
 .nav-btn.active { color:#3f664b; font-weight:700; }
-.nav-icon { font-size:19px; }
+.nav-icon { width:22px; height:22px; display:block; flex:0 0 22px; }
 .segmented { background:#eef1ec; border:1px solid #e7ebe5; border-radius:12px; padding:4px; }
 .seg-btn { color:#818b82; border-radius:9px; }
 .seg-btn.active,.modal-tab.active { background:#fff; color:#2c4934; box-shadow:0 1px 4px rgba(30,45,33,.1); }
