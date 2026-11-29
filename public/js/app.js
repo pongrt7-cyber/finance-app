@@ -52,15 +52,15 @@ document.addEventListener('click', event => { if (!event.target.closest('#latest
 async function loadDashboard() {
   try {
     const d = await API.get('/stats/dashboard');
-    document.getElementById('dashRemaining').textContent = fmt(d.remaining);
-    document.getElementById('dashSalary').textContent = fmt(d.salary);
-    document.getElementById('dashIncome').textContent = fmt(d.salary);
-    document.getElementById('dashExpense').textContent = fmt(d.totalExpense);
-    document.getElementById('dashRemainStat').textContent = fmt(d.remaining);
-    document.getElementById('dashSavingsPct').textContent = d.salary > 0 ? (Math.max(0, d.remaining) / d.salary * 100).toFixed(0) + '%' : '0%';
-    document.getElementById('dashUsedPct').textContent = `ใช้ไป ${d.usedPct}%`;
-    document.getElementById('dashUsedBar').style.width = Math.min(Math.max(d.usedPct, 0), 100) + '%';
-    document.getElementById('dashDailyBudget').textContent = fmt(d.dailyBudget);
+    document.getElementById('dashRemaining')?.textContent = fmt(d.remaining);
+    document.getElementById('dashSalary')?.textContent = fmt(d.salary);
+    document.getElementById('dashIncome')?.textContent = fmt(d.salary);
+    document.getElementById('dashExpense')?.textContent = fmt(d.totalExpense);
+    document.getElementById('dashRemainStat')?.textContent = fmt(d.remaining);
+    document.getElementById('dashSavingsPct')?.textContent = d.salary > 0 ? (Math.max(0, d.remaining) / d.salary * 100).toFixed(0) + '%' : '0%';
+    document.getElementById('dashUsedPct')?.textContent = `ใช้ไป ${d.usedPct}%`;
+    document.getElementById('dashUsedBar')?.style && (document.getElementById('dashUsedBar').style.width = Math.min(Math.max(d.usedPct, 0), 100) + '%');
+    document.getElementById('dashDailyBudget')?.textContent = fmt(d.dailyBudget);
 
     renderCategoryBars(d.byCategory);
     renderLatestBox(d.recent || []);
