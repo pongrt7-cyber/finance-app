@@ -12,11 +12,24 @@ const SCOPES = ['https://www.googleapis.com/auth/gmail.readonly'];
 const REDIRECT_URI = process.env.GOOGLE_REDIRECT_URI || 'http://localhost:3000/api/gmail/oauth2callback';
 
 function oauthClient() {
-  return new google.auth.OAuth2(
+  const client = new google.auth.OAuth2(
     process.env.GOOGLE_CLIENT_ID,
     process.env.GOOGLE_CLIENT_SECRET,
     REDIRECT_URI
   );
+  // googleapis emits refreshed credentials after an automatic refresh. Persist
+  // the merged token so a refresh response without refresh_token cannot erase it.
+  client.on('tokens', tokens => {
+    try {
+      const current = loadToken() || {};
+      saveToken({ ...current, ...tokens, refresh_token: tokens.refresh_token || current.refresh_token });
+      setSetting('gmail_token_status', 'active');
+      setSetting('gmail_token_last_refresh', Date.now());
+    } catch (error) {
+      console.error('Could not persist refreshed Gmail token:', error.message);
+    }
+  });
+  return client;
 }
 
 function encryptionKey() {
@@ -425,15 +438,33 @@ const gmailPush = createGmailPush({
   toCandidate
 });
 
-router.get('/status', (req, res) => {
+router.get('/status', async (req, res) => {
   const row = db.prepare("SELECT value FROM settings WHERE key='gmail_email'").get();
   const expiration = Number(db.prepare("SELECT value FROM settings WHERE key='gmail_watch_expiration'").get()?.value || 0);
   const pushConfigured = !!String(process.env.GMAIL_PUBSUB_TOPIC || '').trim();
-  res.json({
-    connected: !!loadToken(),
-    email: row?.value || null,
-    push: { configured: pushConfigured, active: expiration > Date.now(), expiration: expiration || null }
-  });
+  const token = loadToken();
+  if (!token) {
+    return res.json({ connected: false, verified: false, reason: 'not_connected', email: row?.value || null,
+      push: { configured: pushConfigured, active: false, expiration: expiration || null } });
+  }
+  try {
+    const client = oauthClient();
+    client.setCredentials(token);
+    const gmail = google.gmail({ version: 'v1', auth: client });
+    await gmail.users.getProfile({ userId: 'me' });
+    setSetting('gmail_token_status', 'active');
+    return res.json({ connected: true, verified: true, email: row?.value || null,
+      push: { configured: pushConfigured, active: expiration > Date.now(), expiration: expiration || null } });
+  } catch (error) {
+    const detail = String(error?.response?.data?.error || error?.message || '');
+    const authError = /invalid_grant|invalid credentials|unauthorized|token has been expired or revoked/i.test(detail);
+    if (authError) setSetting('gmail_token_status', 'reauthorization_required');
+    console.error('Gmail status verification failed:', detail);
+    return res.json({ connected: !authError, verified: false,
+      reason: authError ? 'reauthorization_required' : 'temporarily_unavailable',
+      email: row?.value || null,
+      push: { configured: pushConfigured, active: expiration > Date.now(), expiration: expiration || null } });
+  }
 });
 
 router.post('/pubsub', async (req, res) => {
@@ -483,6 +514,16 @@ router.get('/oauth2callback', async (req, res) => {
     }
     db.prepare("INSERT INTO settings(key,value) VALUES('gmail_email',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value")
       .run(email);
+    setSetting('gmail_token_status', 'active');
+    // Re-establish Gmail push after OAuth succeeds. A watch failure must not
+    // invalidate the Gmail connection; expose it separately in status/logs.
+    try {
+      const watch = await gmailPush.startGmailPushWatch();
+      console.log('Gmail push watch after OAuth:', watch);
+    } catch (watchError) {
+      setSetting('gmail_push_status', 'error');
+      console.error('Could not start Gmail push watch after OAuth:', watchError.message);
+    }
     res.redirect('/?gmail=connected');
   } catch (error) {
     console.error('Gmail OAuth callback failed:', error.response?.data || error.message || error);
@@ -594,7 +635,10 @@ router.get('/messages', async (req, res) => {
     // The bank condition and transaction condition must both match, reducing API calls and noise.
     const transactionTerms = '{payment transfer transaction receipt invoice debit credit deposit withdrawal refund cashback ชำระ โอน เงินเข้า เงินออก รายการ รับเงิน ฝาก เงินเดือน}';
     const bankQueries = [
-      `{ttb tmbthanachart ttbank} ${transactionTerms}`,
+      // TTB notification templates vary and may not contain the English/Thai
+      // transaction keywords below. Search all TTB mail in the selected date
+      // range, then let the strict parser decide what is a real transaction.
+      `{ttb tmbthanachart ttbank}`,
       `{K PLUS KBank Kasikorn kasikornbank} ${transactionTerms}`,
       `from:(scb.co.th) ${transactionTerms}`,
       `{SCB "SCB EASY"} ${transactionTerms}`
@@ -725,7 +769,7 @@ router.get('/messages', async (req, res) => {
     // can otherwise crowd out another bank such as SCB completely.
     candidates.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
     reviewCandidates.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
-    const result = { messages: candidates.slice(0, 100), review: reviewCandidates.slice(0, 100), scanned: ids.size };
+    const result = { messages: candidates.slice(0, 500), review: reviewCandidates.slice(0, 500), scanned: ids.size };
     setScanProgress(scanId, {
       status: 'done', stage: 'เสร็จสิ้น',
       message: `วิเคราะห์เสร็จแล้ว พบรายการพร้อมนำเข้า ${result.messages.length} รายการ`,
@@ -739,7 +783,9 @@ router.get('/messages', async (req, res) => {
   } catch (error) {
     console.error(error);
     const message = error?.message || 'ไม่สามารถอ่านอีเมลจาก Gmail ได้';
-    const authExpired = error?.message === 'invalid_grant' || /invalid_grant/i.test(String(error?.response?.data?.error || ''));
+    const authDetail = String(error?.response?.data?.error || error?.response?.data?.error_description || error?.message || '');
+    const authExpired = /invalid_grant|token has been expired or revoked|invalid credentials/i.test(authDetail);
+    if (authExpired) setSetting('gmail_token_status', 'reauthorization_required');
     if (scanCacheKey) scanInFlight.delete(scanCacheKey);
     if (scanResolve) {
       scanResolve(authExpired

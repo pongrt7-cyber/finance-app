@@ -22,7 +22,9 @@ function createGmailPush({ db, google, oauthClient, topic, loadToken, getMessage
   }
 
   async function processGmailHistory(notificationHistoryId) {
-    processing = processing.then(async () => {
+    // Recover the serial queue after a prior failed notification so one
+    // transient API/auth error cannot permanently block all future Gmail pushes.
+    processing = processing.catch(() => {}).then(async () => {
       const token = loadToken();
       if (!token) throw new Error('Gmail is not connected');
       const previousHistoryId = db.prepare("SELECT value FROM settings WHERE key='gmail_history_id'").get()?.value;
@@ -75,6 +77,9 @@ function createGmailPush({ db, google, oauthClient, topic, loadToken, getMessage
       }
 
       db.prepare("INSERT INTO settings(key,value) VALUES('gmail_history_id',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run(String(latestHistoryId));
+      db.prepare("INSERT INTO settings(key,value) VALUES('gmail_push_last_success',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run(String(Date.now()));
+      db.prepare("INSERT INTO settings(key,value) VALUES('gmail_push_last_result',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value")
+        .run(JSON.stringify({ imported, duplicates, messageCount: messageIds.size }));
       return { initialized: false, imported, duplicates, messageCount: messageIds.size };
     });
     return processing;
