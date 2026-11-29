@@ -384,38 +384,6 @@
     } catch (e) { document.getElementById('monthlyOverview').innerHTML = `<p class="empty-note">${esc(e.message)}</p>`; }
   }
 
-  async function syncGmailMonth() {
-    const status = document.getElementById('monthlyGmailStatus');
-    const btn = document.getElementById('monthlyGmailSync');
-    btn.disabled = true;
-    status.textContent = 'กำลังตรวจสอบ Gmail...';
-    try {
-      const sRes = await fetch('/api/gmail/status');
-      const s = await sRes.json();
-      if (!s.connected) throw new Error('ยังไม่ได้เชื่อมต่อ Gmail');
-      const [y,m] = selectedMonth.split('-').map(Number);
-      const from = `${selectedMonth}-01`;
-      const next = new Date(y, m, 1);
-      const to = `${next.getFullYear()}-${String(next.getMonth()+1).padStart(2,'0')}-01`;
-      const res = await fetch(`/api/gmail/messages?from=${from}&to=${to}&limit=100`);
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Gmail scan failed');
-      let saved=0, duplicate=0, review=Array.isArray(data.review) ? data.review.length : 0;
-      for (const candidate of data.messages || []) {
-        if (candidate.confidence !== 'high') { review++; continue; }
-        const r = await fetch('/api/gmail/import', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({candidate}) });
-        const payload = await r.json().catch(() => ({}));
-        if (r.ok && payload.duplicate) duplicate++;
-        else if (r.ok) saved++;
-        else review++;
-      }
-      status.textContent = `ตรวจ ${data.scanned || 0} อีเมล · บันทึกใหม่ ${saved} · ซ้ำ ${duplicate} · ต้องตรวจสอบ ${review}`;
-      await renderMonthly();
-      if (typeof loadDashboard === 'function') loadDashboard();
-    } catch (e) {
-      status.textContent = e.message;
-    } finally { btn.disabled = false; }
-  }
 
   document.addEventListener('DOMContentLoaded', buildUI);
 })();
