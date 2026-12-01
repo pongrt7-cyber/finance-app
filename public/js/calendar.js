@@ -88,10 +88,9 @@
       const total = rows.reduce((sum, row) => sum + Number(row.amount || 0), 0);
       const items = rows.length ? rows.map(row => {
         const title = row.merchant || row.note || row.category_name || 'ไม่ระบุรายการ';
-        const meta = [row.category_name, row.expense_time || 'ไม่ระบุเวลา', row.payment_method || ''].filter(Boolean).join(' · ');
-        return '<div class="calendar-expense-row"><div class="calendar-expense-main"><strong>' + esc(title) + '</strong><span>' + esc(meta) + '</span></div><b class="calendar-expense-amount">' + money(row.amount) + '</b></div>';
+        return '<div class="calendar-expense-row"><span class="calendar-expense-title">' + esc(title) + '</span><b class="calendar-expense-amount">' + money(row.amount) + '</b></div>';
       }).join('') : '<p class="empty-note">วันนี้ไม่มีรายการรายจ่าย</p>';
-      detail.innerHTML = '<div class="calendar-detail-head"><div><strong>' + esc(new Date(date + 'T00:00:00').toLocaleDateString('th-TH', { weekday:'long', day:'numeric', month:'long', year:'numeric' })) + '</strong><span>' + rows.length + ' รายการ</span></div><b>' + money(total) + '</b></div>' + items;
+      detail.innerHTML = '<div class="calendar-detail-head"><strong>' + esc(new Date(date + 'T00:00:00').toLocaleDateString('th-TH', { day:'numeric', month:'short', year:'numeric' })) + '</strong><b>' + money(total) + '</b></div>' + items;
     } catch (error) {
       detail.innerHTML = '<p class="empty-note">' + esc(error.message || 'โหลดรายการไม่สำเร็จ') + '</p>';
     }
@@ -142,7 +141,7 @@
       '.calendar-detail-head div{display:flex;flex-direction:column;gap:2px}.calendar-detail-head span{font-size:11px;color:var(--muted)}' +
       '.calendar-detail-head>b{font:700 17px "IBM Plex Mono",monospace;color:var(--ink-red);white-space:nowrap}' +
       '.calendar-expense-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px dashed var(--hairline)}' +
-      '.calendar-expense-main{min-width:0;display:flex;flex-direction:column;gap:2px}.calendar-expense-main strong{font-size:12.5px;color:var(--navy);overflow-wrap:anywhere}.calendar-expense-main span{font-size:10.5px;color:var(--muted)}' +
+      '.calendar-expense-title{min-width:0;font-size:12.5px;color:var(--navy);overflow-wrap:anywhere}' +
       '.calendar-expense-amount{font:600 12px "IBM Plex Mono",monospace;color:var(--ink-red);white-space:nowrap}' +
       '.calendar-detail-loading,.calendar-loading{padding:12px;text-align:center;color:var(--muted);font-size:12px}' +
       '@media(max-width:390px){.spending-calendar-grid{gap:3px}.calendar-day{padding:4px 1px}.calendar-day-amount{font-size:7.5px}.calendar-legend{gap:7px 9px;font-size:9.5px}}';
