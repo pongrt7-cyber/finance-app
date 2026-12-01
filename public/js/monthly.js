@@ -172,7 +172,7 @@
       renderGoals(d);
       const insights = d.insights || [];
       document.getElementById('monthlyInsights').innerHTML = insights.length
-        ? insights.slice(0, 2).map(x => `<div class="insight-item ${esc(x.type)}"><div class="insight-title">${esc(x.title)}</div><div class="insight-text">${esc(x.text)}</div></div>`).join('')
+        ? insights.slice(0, 1).map(x => `<div class="insight-item ${esc(x.type)}"><div class="insight-title">${esc(x.title)}</div><div class="insight-text">${esc(x.text)}</div></div>`).join('')
         : '<p class="empty-note">ยังไม่มีข้อมูลเพียงพอสำหรับคำแนะนำ</p>';
       document.getElementById('monthlyMetrics').innerHTML = [
         ['จำนวนธุรกรรม', `${d.transactionCount.toLocaleString('th-TH')} รายการ`],
