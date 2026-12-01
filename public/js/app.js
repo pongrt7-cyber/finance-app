@@ -6,6 +6,7 @@ let currentPayment = 'โอน';
 let editingExpenseId = null;
 let editingExpenseDate = null;
 let editingExpenseTime = null;
+let dashboardExpenseHistoryOpen = false;
 
 function fmt(n) {
   const num = Number(n || 0);
@@ -48,6 +49,56 @@ latestBoxClose?.addEventListener('click', closeLatestBox);
 latestBoxPanel?.addEventListener('click', event => event.stopPropagation());
 document.addEventListener('click', event => { if (!event.target.closest('#latestBoxPanel') && !event.target.closest('#latestBoxBtn')) closeLatestBox(); });
 
+const dashboardExpenseHistoryBtn = document.getElementById('dashExpenseHistoryBtn');
+dashboardExpenseHistoryBtn?.addEventListener('click', toggleDashboardExpenseHistory);
+
+async function toggleDashboardExpenseHistory() {
+  const panel = document.getElementById('dashboardExpenseHistory');
+  if (!panel) return;
+  dashboardExpenseHistoryOpen = !dashboardExpenseHistoryOpen;
+  panel.classList.toggle('hidden', !dashboardExpenseHistoryOpen);
+  dashboardExpenseHistoryBtn?.setAttribute('aria-expanded', String(dashboardExpenseHistoryOpen));
+  if (dashboardExpenseHistoryOpen) await loadDashboardExpenseHistory();
+}
+
+async function loadDashboardExpenseHistory(monthOverride) {
+  const content = document.getElementById('dashboardExpenseHistoryContent');
+  const monthLabel = document.getElementById('dashboardExpenseHistoryMonth');
+  if (!content) return;
+  content.innerHTML = '<p class="dashboard-expense-loading">&#3585;&#3635;&#3621;&#3633;&#3591;&#3650;&#3627;&#3621;&#3604;&#3619;&#3634;&#3618;&#3585;&#3634;&#3619;...</p>';
+  try {
+    const month = monthOverride || localDateStr().slice(0, 7);
+    const parts = month.split('-').map(Number);
+    const lastDay = new Date(parts[0], parts[1], 0).getDate();
+    const from = month + '-01';
+    const to = month + '-' + String(lastDay).padStart(2, '0');
+    const rows = await API.get('/expenses?from=' + from + '&to=' + to);
+    if (monthLabel) monthLabel.textContent = new Intl.DateTimeFormat('th-TH', { month: 'long', year: 'numeric' }).format(new Date(month + '-01T00:00:00'));
+    if (!rows.length) {
+      content.innerHTML = '<p class="dashboard-expense-empty">&#3648;&#3604;&#3639;&#3629;&#3609;&#3609;&#3637;&#3657;&#3618;&#3633;&#3591;&#3652;&#3617;&#3656;&#3617;&#3637;&#3619;&#3634;&#3618;&#3592;&#3656;&#3634;&#3618;</p>';
+      return;
+    }
+    const groups = new Map();
+    rows.forEach(row => {
+      const date = row.expense_date || 'unknown';
+      if (!groups.has(date)) groups.set(date, []);
+      groups.get(date).push(row);
+    });
+    content.innerHTML = [...groups.entries()].map(([date, items]) => {
+      const dayTotal = items.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+      const dateLabel = date === 'unknown' ? '&#3652;&#3617;&#3656;&#3619;&#3632;&#3610;&#3640;&#3623;&#3633;&#3609;&#3607;&#3637;&#3656;' : new Intl.DateTimeFormat('th-TH', { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(date + 'T00:00:00'));
+      const transactionRows = items.map(item => {
+        const title = escHtml(item.merchant || item.category_name || '\u0e23\u0e32\u0e22\u0e08\u0e48\u0e32\u0e22');
+        return '<div class="dashboard-expense-item"><span>' + title + '</span><b>' + fmt(item.amount) + '</b></div>';
+      }).join('');
+      return '<section class="dashboard-expense-day"><div class="dashboard-expense-day-head"><strong>' + dateLabel + '</strong><b>' + fmt(dayTotal) + '</b></div><div class="dashboard-expense-items">' + transactionRows + '</div></section>';
+    }).join('');
+  } catch (error) {
+    content.innerHTML = '<p class="dashboard-expense-empty">&#3650;&#3627;&#3621;&#3604;&#3619;&#3634;&#3618;&#3585;&#3634;&#3619;&#3652;&#3617;&#3656;&#3626;&#3635;&#3648;&#3619;&#3655;&#3592; &#3621;&#3629;&#3591;&#3585;&#3604;&#3629;&#3637;&#3585;&#3588;&#3619;&#3633;&#3657;&#3591;</p>';
+    showToast(error.message, 'error');
+  }
+}
+
 /* ---------------- Dashboard ---------------- */
 async function loadDashboard() {
   try {
@@ -60,6 +111,7 @@ async function loadDashboard() {
     setText('dashSalary', fmt(d.salary));
     setText('dashIncome', fmt(d.salary));
     setText('dashExpense', fmt(d.totalExpense));
+    setText('dashExpenseHistoryAmount', fmt(d.totalExpense));
     setText('dashRemainStat', fmt(d.remaining));
     setText('dashSavingsPct', d.salary > 0 ? (Math.max(0, d.remaining) / d.salary * 100).toFixed(0) + '%' : '0%');
     setText('dashUsedPct', `ใช้ไป ${d.usedPct}%`);
@@ -69,6 +121,7 @@ async function loadDashboard() {
 
     renderCategoryBars(d.byCategory);
     renderLatestBox(d.recent || []);
+    if (dashboardExpenseHistoryOpen) loadDashboardExpenseHistory(d.month);
     loadBudgetWidget();
   } catch (e) {
     showToast(e.message, 'error');
