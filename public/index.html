@@ -14,7 +14,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 <link rel="stylesheet" href="css/style.css?v=20261130-clean1">
 <link rel="stylesheet" href="css/income.css">
-<link rel="stylesheet" href="css/future-ui.css?v=20261130-minimal2">
+<link rel="stylesheet" href="css/future-ui.css?v=20261202-expense1">
 </head>
 <body>
 
@@ -54,8 +54,17 @@
           <span id="dashUsedPct">ใช้ไป 0%</span>
         </div>
         <div class="ticket-bar"><div id="dashUsedBar" class="ticket-bar-fill"></div></div>
+        <button id="dashExpenseHistoryBtn" class="ticket-expense-link" type="button" aria-expanded="false" aria-controls="dashboardExpenseHistory">
+          <span class="ticket-expense-copy"><span>&#3651;&#3594;&#3657;&#3652;&#3611;&#3649;&#3621;&#3657;&#3623;</span><small>&#3604;&#3641;&#3619;&#3634;&#3618;&#3592;&#3656;&#3634;&#3618;&#3649;&#3618;&#3585;&#3605;&#3634;&#3617;&#3623;&#3633;&#3609;</small></span>
+          <strong id="dashExpenseHistoryAmount">&#3647;0</strong><span class="ticket-expense-chevron" aria-hidden="true">&#8250;</span>
+        </button>
         <p class="ticket-sub">ใช้ได้อีกวันละ ~<b id="dashDailyBudget">฿0</b></p>
       </div>
+
+      <section id="dashboardExpenseHistory" class="dashboard-expense-history card hidden" aria-label="&#3619;&#3634;&#3618;&#3592;&#3656;&#3634;&#3618;&#3649;&#3618;&#3585;&#3605;&#3634;&#3617;&#3623;&#3633;&#3609;">
+        <div class="dashboard-expense-history-head"><strong>&#3619;&#3634;&#3618;&#3592;&#3656;&#3634;&#3618;&#3607;&#3637;&#3656;&#3592;&#3656;&#3634;&#3618;&#3649;&#3621;&#3657;&#3623;</strong><span id="dashboardExpenseHistoryMonth"></span></div>
+        <div id="dashboardExpenseHistoryContent" aria-live="polite"></div>
+      </section>
 
       <div class="quick-actions">
         <button class="qa-btn qa-expense" onclick="openAddTxn('expense')">
@@ -213,7 +222,7 @@
 
   <script src="js/api.js"></script>
   <script src="js/toast.js"></script>
-  <script src="js/app.js?v=20261130-future1"></script>
+  <script src="js/app.js?v=20261202-expense1"></script>
   <script src="js/gmail.js?v=20261130-clean1"></script>
   <script src="js/gmail-audit.js?v=20261002-ui2"></script>
   <script src="js/monthly.js?v=20261202-highest1"></script>
