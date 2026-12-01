@@ -78,6 +78,19 @@ function buildBudgetIntelligence(data) {
 function buildInsights(data) {
   const { income, expense, remaining, categories, merchants, daily, previous, budgetIntelligence } = data;
   const insights = [];
+  if (data.highestExpense) {
+    const item = data.highestExpense;
+    const title = Array.from(String(item.title || '')).slice(0, 32).join('');
+    const shortTitle = String(item.title || '').length > 32 ? title + '...' : title;
+    const dateLabel = new Date(item.date + 'T00:00:00').toLocaleDateString('th-TH', {
+      day: 'numeric', month: 'short'
+    });
+    insights.push({
+      type: 'info',
+      title: '\u0e23\u0e32\u0e22\u0e01\u0e32\u0e23\u0e08\u0e48\u0e32\u0e22\u0e2a\u0e39\u0e07\u0e2a\u0e38\u0e14',
+      text: shortTitle + ' | ' + money(item.amount) + ' \u0e1a\u0e32\u0e17 | ' + dateLabel
+    });
+  }
   const top = categories[0];
   const forecast = budgetIntelligence?.forecast;
   if (forecast && currentMonth() === data.month && income > 0 && forecast.expectedRemaining < 0) insights.push({ type: 'warning', title: 'Forecast มีความเสี่ยงเงินไม่พอสิ้นเดือน', text: `กรณีคาดการณ์ รายจ่ายอาจอยู่ที่ ${money(forecast.expectedExpense)} บาท และติดลบประมาณ ${money(Math.abs(forecast.expectedRemaining))} บาท` });
@@ -168,6 +181,21 @@ router.get('/month/:month', (req, res) => {
 
   const daily = db.prepare(`SELECT expense_date AS date, SUM(amount) AS total, COUNT(*) AS count
     FROM expenses WHERE expense_date LIKE ? GROUP BY expense_date ORDER BY expense_date ASC`).all(pattern).map(r => ({ ...r, total: Number(r.total || 0), count: Number(r.count || 0) }));
+
+  const highestExpenseRow = db.prepare(
+    "SELECT e.id, e.amount, e.expense_date AS date, NULLIF(TRIM(e.merchant), '') AS merchant, NULLIF(TRIM(e.note), '') AS note, " +
+    "c.name AS category_name FROM expenses e " +
+    "LEFT JOIN categories c ON c.id = e.category_id " +
+    "WHERE e.expense_date LIKE ? " +
+    "ORDER BY e.amount DESC, e.expense_date DESC, e.expense_time DESC, e.id DESC LIMIT 1"
+  ).get(pattern);
+  const highestExpense = highestExpenseRow ? {
+    id: Number(highestExpenseRow.id),
+    amount: Number(highestExpenseRow.amount || 0),
+    date: highestExpenseRow.date,
+    title: String(highestExpenseRow.merchant || highestExpenseRow.note || highestExpenseRow.category_name || '\u0e23\u0e32\u0e22\u0e01\u0e32\u0e23\u0e44\u0e21\u0e48\u0e23\u0e30\u0e1a\u0e38')
+  } : null;
+
   const activeDays = daily.length;
   const avgPerDay = activeDays ? expense / activeDays : 0;
   const avgPerCalendarDay = expense / new Date(Number(month.slice(0,4)), Number(month.slice(5,7)), 0).getDate();
@@ -176,6 +204,7 @@ router.get('/month/:month', (req, res) => {
   const data = {
     month, monthLabel: monthLabel(month), income, expense, remaining, transactionCount,
     activeDays, avgPerDay, avgPerCalendarDay, savingsRate, categories, merchants, daily,
+    highestExpense,
     previous: { month: prevMonth, income: previousIncome, expense: previousExpense,
       remaining: previousIncome - previousExpense }
   };
