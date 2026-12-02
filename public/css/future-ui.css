@@ -206,3 +206,23 @@ body { font-family:'Sarabun',sans-serif; letter-spacing:0; }
 .memo-empty strong{display:block;margin-bottom:5px;color:var(--ink,#243047);font-size:14px}
 .memo-empty p{margin:0;font-size:12px;line-height:1.6}
 @media(max-width:560px){.memo-tools{grid-template-columns:1fr 1fr}.memo-rule-edit{align-items:stretch;flex-direction:column}.memo-rule-actions{display:grid;grid-template-columns:1fr 1fr}.memo-rule-actions button{width:100%;white-space:normal}.memo-category-badge{max-width:40%}}
+
+
+/* Memo items stay compact until the user opens one */
+.memo-rule{padding:0;overflow:hidden;transition:border-color .15s ease,box-shadow .15s ease}
+.memo-rule.expanded{border-color:#cbd8ce;box-shadow:0 3px 12px rgba(35,55,40,.05)}
+.memo-rule-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:13px 14px;border:0;background:transparent;text-align:left;cursor:pointer;color:inherit}
+.memo-rule-trigger:focus-visible{outline:2px solid #789b80;outline-offset:-3px;border-radius:12px}
+.memo-rule-summary{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.memo-rule-preview{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;line-height:1.5;font-weight:600;color:var(--ink,#243047)}
+.memo-rule-status{display:flex;align-items:center;gap:8px;flex:0 0 auto;max-width:48%}
+.memo-rule-status .memo-category-badge{max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.memo-rule-chevron{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#f3f5f4;color:var(--muted);font-size:16px;transition:transform .18s ease}
+.memo-rule.expanded .memo-rule-chevron{transform:rotate(180deg)}
+.memo-rule-details{padding:0 14px 14px}
+.memo-rule-full{padding:11px 12px;border-radius:10px;background:#f7f8f7}
+.memo-rule-full>span{display:block;margin-bottom:5px;color:var(--muted);font-size:10px;font-weight:600}
+.memo-rule-full p{margin:0;color:var(--ink,#243047);font-size:13px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;user-select:text}
+.memo-rule-details .memo-rule-meta{margin:9px 0 11px}
+.memo-rule-details .memo-rule-edit{padding-top:11px}
+@media(max-width:560px){.memo-rule-trigger{padding:12px}.memo-rule-details{padding:0 12px 12px}.memo-rule-status{max-width:44%}.memo-rule-preview{font-size:12px}}
