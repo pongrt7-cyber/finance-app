@@ -2,6 +2,7 @@ let categories = [];
 let categoryMemoRules = [];
 let categoryMemoCategories = [];
 let categoryMemoLimit = 6;
+let categoryMemoExpandedId = null;
 let trendChart = null;
 let currentTxnTab = 'expense';
 let currentStatsRange = 'month';
@@ -506,6 +507,7 @@ async function loadCategoryMemos() {
     categoryMemoRules = Array.isArray(rules) ? rules : [];
     categoryMemoCategories = Array.isArray(availableCategories) ? availableCategories : [];
     categoryMemoLimit = 6;
+    categoryMemoExpandedId = null;
     const filter = document.getElementById('categoryMemoFilter');
     if (filter) {
       const current = filter.value || 'all';
@@ -521,6 +523,12 @@ async function loadCategoryMemos() {
 
 function filterCategoryMemos() {
   categoryMemoLimit = 6;
+  categoryMemoExpandedId = null;
+  renderCategoryMemos();
+}
+
+function toggleCategoryMemo(id) {
+  categoryMemoExpandedId = Number(categoryMemoExpandedId) === Number(id) ? null : Number(id);
   renderCategoryMemos();
 }
 
@@ -560,10 +568,18 @@ function renderCategoryMemos() {
     ).join('');
     const date = rule.updated_at ? new Date(String(rule.updated_at).replace(' ', 'T') + (String(rule.updated_at).includes('Z') ? '' : 'Z')) : null;
     const dateLabel = date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' }) : 'ไม่ระบุวันที่';
-    return `<article class="memo-rule" data-memo-id="${Number(rule.id)}">
-      <div class="memo-rule-top"><div class="memo-rule-copy"><span class="memo-rule-label">ชื่อร้าน / ผู้รับที่ระบบจำ</span><strong>${escHtml(rule.pattern)}</strong></div><span class="memo-category-badge">${escHtml(categoryName)}</span></div>
-      <div class="memo-rule-meta"><span>นำไปใช้แล้ว ${Number(rule.use_count || 0).toLocaleString('th-TH')} ครั้ง</span><span>แก้ไขล่าสุด ${dateLabel}</span></div>
-      <div class="memo-rule-edit"><label><span>เปลี่ยนหมวดหมู่</span><select class="field-input memo-category" aria-label="เลือกหมวดหมู่ใหม่">${options}</select></label><div class="memo-rule-actions"><button type="button" class="btn-secondary" onclick="saveCategoryMemo(${Number(rule.id)}, this)">บันทึกการเปลี่ยนแปลง</button><button type="button" class="memo-delete" onclick="deleteCategoryMemo(${Number(rule.id)}, this)">ลบความจำ</button></div></div>
+    const expanded = Number(categoryMemoExpandedId) === Number(rule.id);
+    const id = Number(rule.id);
+    return `<article class="memo-rule${expanded ? ' expanded' : ''}" data-memo-id="${id}">
+      <button type="button" class="memo-rule-trigger" aria-expanded="${expanded}" aria-controls="memo-details-${id}" onclick="toggleCategoryMemo(${id})">
+        <span class="memo-rule-summary"><span class="memo-rule-label">ข้อความที่ระบบจดจำ</span><strong class="memo-rule-preview">${escHtml(rule.pattern)}</strong></span>
+        <span class="memo-rule-status"><span class="memo-category-badge">${escHtml(categoryName)}</span><span class="memo-rule-chevron" aria-hidden="true">⌄</span></span>
+      </button>
+      <div class="memo-rule-details${expanded ? '' : ' hidden'}" id="memo-details-${id}">
+        <div class="memo-rule-full"><span>ข้อความเต็ม</span><p>${escHtml(rule.pattern)}</p></div>
+        <div class="memo-rule-meta"><span>นำไปใช้แล้ว ${Number(rule.use_count || 0).toLocaleString('th-TH')} ครั้ง</span><span>แก้ไขล่าสุด ${dateLabel}</span></div>
+        <div class="memo-rule-edit"><label><span>หมวดหมู่ที่ต้องการให้ระบบใช้</span><select class="field-input memo-category" aria-label="เลือกหมวดหมู่ใหม่">${options}</select></label><div class="memo-rule-actions"><button type="button" class="btn-secondary" onclick="saveCategoryMemo(${id}, this)">บันทึกหมวดหมู่</button><button type="button" class="memo-delete" onclick="deleteCategoryMemo(${id}, this)">ลบความจำนี้</button></div></div>
+      </div>
     </article>`;
   }).join('');
   if (moreWrap) {
