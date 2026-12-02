@@ -3,7 +3,7 @@ const express = require('express');
 const crypto = require('crypto');
 const { google } = require('googleapis');
 const db = require('../db');
-const { dateText, TZ } = require('../utils/date');
+const { dateText, TZ, toBangkokIso } = require('../utils/date');
 const { findCrossSourceDuplicate } = require('../utils/duplicate');
 const { createGmailPush } = require('../utils/gmail-push');
 
@@ -242,15 +242,6 @@ function merchant(subject, body) {
   return '';
 }
 
-function bangkokIso(year, monthIndex, day, hour, minute, second) {
-  year = Number(year);
-  if (year >= 2400) year -= 543;
-  if (year < 100) year += 2500;
-  const utc = Date.UTC(year, Number(monthIndex), Number(day), Number(hour || 0), Number(minute || 0), Number(second || 0)) - (7 * 60 * 60 * 1000);
-  const local = new Date(utc + (7 * 60 * 60 * 1000));
-  if (local.getUTCFullYear() !== year || local.getUTCMonth() !== Number(monthIndex) || local.getUTCDate() !== Number(day)) return null;
-  return new Date(utc).toISOString();
-}
 
 function parseDateParts(value) {
   const token = normalizeText(value);
@@ -289,7 +280,7 @@ function parseTransactionDate(subject = '', body = '') {
     const date = parseDateParts(match[1] + ' ' + match[2] + ' ' + match[3]);
     const time = parseTimeParts(match[4]);
     if (date && time) {
-      const value = bangkokIso(date.year, date.month, date.day, time.hour, time.minute, time.second);
+      const value = toBangkokIso(date.year, date.month, date.day, time.hour, time.minute, time.second);
       if (value) return { value, time: time.text, source: 'transaction' };
     }
   }
@@ -299,7 +290,7 @@ function parseTransactionDate(subject = '', body = '') {
     const date = parseDateParts(match[1]);
     const time = parseTimeParts(match[2]);
     if (date && time) {
-      const value = bangkokIso(date.year, date.month, date.day, time.hour, time.minute, time.second);
+      const value = toBangkokIso(date.year, date.month, date.day, time.hour, time.minute, time.second);
       if (value) return { value, time: time.text, source: 'transaction' };
     }
   }
@@ -310,7 +301,7 @@ function parseTransactionDate(subject = '', body = '') {
     const date = parseDateParts(labelledDate[1]);
     const time = labelledTime ? parseTimeParts(labelledTime[1]) : null;
     if (date) {
-      const value = bangkokIso(date.year, date.month, date.day, time?.hour || 0, time?.minute || 0, time?.second || 0);
+      const value = toBangkokIso(date.year, date.month, date.day, time?.hour || 0, time?.minute || 0, time?.second || 0);
       if (value) return { value, time: time?.text || null, source: 'transaction' };
     }
   }

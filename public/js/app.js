@@ -152,18 +152,25 @@ function renderCategoryBars(data) {
   `).join('');
 }
 
+function conciseExpenseName(item) {
+  const merchant = String(item?.merchant || '').trim();
+  const looksLikeNotification = /transaction date:|reference no:|from account:|your (transfer|payment)|เรียนคุณ/i.test(merchant);
+  if (merchant && merchant.length <= 48 && !looksLikeNotification) return merchant;
+  return String(item?.category_name || 'รายจ่าย');
+}
+
 function renderLatestBox(items) {
   const titleEl=document.getElementById('latestBoxTitle');
   const amountEl=document.getElementById('latestBoxAmount');
   const listEl=document.getElementById('latestBoxList');
   if(!titleEl||!amountEl||!listEl)return;
   const latest=items[0];
-  titleEl.textContent=latest?(latest.merchant||latest.category_name||'ไม่ระบุ'):'ยังไม่มีรายการ';
+  titleEl.textContent=latest?conciseExpenseName(latest):'ยังไม่มีรายการ';
   amountEl.textContent=latest?'-'+fmt(latest.amount):'—';
   if(!items.length){listEl.innerHTML='<div class="latest-empty">ยังไม่มีรายการรายจ่าย</div>';return;}
   listEl.innerHTML=items.slice(0,8).map(e =>
     '<div class="latest-item"><div class="latest-item-main">' +
-    '<span class="latest-item-title">'+escHtml(e.merchant||e.category_name||'ไม่ระบุ')+'</span>' +
+    '<span class="latest-item-title">'+escHtml(conciseExpenseName(e))+'</span>' +
     '<span class="latest-item-meta">'+escHtml(e.category_name||'ไม่ระบุ')+' · '+escHtml(e.expense_date||'')+(e.expense_time?' · '+escHtml(e.expense_time):'')+'</span></div>' +
     '<div class="latest-item-right"><span class="latest-item-amount">-'+fmt(e.amount)+'</span>' +
     '<span class="latest-item-actions"><button type="button" class="latest-edit" onclick="openEditExpense('+e.id+'); closeLatestBox();">แก้ไข</button>' +
