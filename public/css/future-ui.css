@@ -158,3 +158,19 @@ body { font-family:'Sarabun',sans-serif; letter-spacing:0; }
   .view:not(.hidden) { animation:fadeUp .22s ease-out both; }
   @keyframes fadeUp { from { opacity:.75; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
 }
+
+
+/* Category Memo manager */
+.memo-manager-card .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.memo-help{margin:0 0 14px;color:var(--muted);font-size:12px;line-height:1.65}
+.memo-list{display:flex;flex-direction:column;gap:9px}
+.memo-rule{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid var(--line,#e8ebef)}
+.memo-rule-main{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.memo-rule-main strong{font-size:13px;overflow-wrap:anywhere;color:var(--ink,#243047)}
+.memo-rule-main small{font-size:10px;color:var(--muted)}
+.memo-rule-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.memo-category{min-width:116px;max-width:150px;padding:8px;font-size:12px}
+.memo-rule-actions .btn-secondary,.memo-delete,.memo-refresh{font-size:11px;padding:8px 10px}
+.memo-delete{border:1px solid #ead4d4;border-radius:9px;background:#fff;color:#a34d4d;cursor:pointer}
+.memo-rule-actions button:disabled{opacity:.5;cursor:wait}
+@media(max-width:560px){.memo-rule{align-items:flex-start;flex-direction:column}.memo-rule-actions{width:100%;justify-content:flex-start}.memo-category{flex:1;max-width:none}}

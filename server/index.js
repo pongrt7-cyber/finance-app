@@ -17,6 +17,7 @@ require('./db/buddhist-date-migrate');
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/income', require('./routes/income'));
 app.use('/api/categories', require('./routes/categories'));
+app.use('/api/category-rules', require('./routes/category-rules'));
 app.use('/api/expenses', require('./routes/expenses'));
 app.use('/api/stats', require('./routes/stats'));
 app.use('/api/monthly', require('./routes/monthly'));
