@@ -488,6 +488,57 @@ function renderTrendChart(income, expense) {
 /* ---------------- Settings ---------------- */
 async function loadSettings() {
   document.getElementById('setAdminPass').value = '';
+  await loadCategoryMemos();
+}
+
+async function loadCategoryMemos() {
+  const host = document.getElementById('categoryMemoList');
+  if (!host) return;
+  host.innerHTML = '<p class="empty-note">กำลังโหลดความจำ...</p>';
+  try {
+    const [rules, availableCategories] = await Promise.all([
+      API.get('/category-rules'),
+      categories.length ? Promise.resolve(categories) : API.get('/categories')
+    ]);
+    if (!rules.length) {
+      host.innerHTML = '<p class="empty-note">ยังไม่มี Memo ที่บันทึกไว้</p>';
+      return;
+    }
+    host.innerHTML = rules.map(rule => {
+      const options = availableCategories.map(category =>
+        `<option value="${Number(category.id)}" ${Number(category.id) === Number(rule.category_id) ? 'selected' : ''}>${escHtml(category.name)}</option>`
+      ).join('');
+      return `<div class="memo-rule" data-memo-id="${Number(rule.id)}">
+        <div class="memo-rule-main"><strong>${escHtml(rule.pattern)}</strong><small>ใช้แล้ว ${Number(rule.use_count || 0)} ครั้ง · ปรับล่าสุด ${escHtml(rule.updated_at || '-')}</small></div>
+        <div class="memo-rule-actions"><select class="field-input memo-category" aria-label="หมวดหมู่ของ ${escHtml(rule.pattern)}">${options}</select><button type="button" class="btn-secondary" onclick="saveCategoryMemo(${Number(rule.id)}, this)">บันทึก</button><button type="button" class="memo-delete" onclick="deleteCategoryMemo(${Number(rule.id)}, this)">ลบ</button></div>
+      </div>`;
+    }).join('');
+  } catch (error) {
+    host.innerHTML = `<p class="empty-note">โหลด Memo ไม่สำเร็จ: ${escHtml(error.message)}</p>`;
+  }
+}
+
+async function saveCategoryMemo(id, button) {
+  const row = button.closest('[data-memo-id]');
+  const category_id = Number(row?.querySelector('select')?.value);
+  if (!category_id) return showToast('กรุณาเลือกหมวดหมู่', 'error');
+  button.disabled = true;
+  try {
+    await API.put(`/category-rules/${id}`, { category_id });
+    showToast('อัปเดต Memo แล้ว', 'success');
+    await loadCategoryMemos();
+  } catch (error) { showToast(error.message, 'error'); }
+  finally { button.disabled = false; }
+}
+
+async function deleteCategoryMemo(id, button) {
+  if (!confirm('ลบความจำนี้? รายการรายจ่ายเดิมจะไม่ถูกลบหรือเปลี่ยนแปลง')) return;
+  button.disabled = true;
+  try {
+    await API.del(`/category-rules/${id}`);
+    showToast('ลบ Memo แล้ว', 'success');
+    await loadCategoryMemos();
+  } catch (error) { showToast(error.message, 'error'); button.disabled = false; }
 }
 
 async function saveAdminPassword() {

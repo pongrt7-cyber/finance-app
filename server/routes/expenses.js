@@ -1,19 +1,12 @@
 const express = require('express');
 const db = require('../db');
 const { findCrossSourceDuplicate } = require('../utils/duplicate');
+const { normalizeMerchant, isUsefulMerchant } = require('../utils/category-memory');
 const router = express.Router();
 
-function normalizeRuleText(value) {
-  return String(value || '')
-    .toLowerCase()
-    .replace(/[0-9][0-9,./:-]*/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
 function rememberCategory(expense, categoryId) {
-  const merchant = normalizeRuleText(expense.merchant);
-  if (!merchant || merchant.length < 2) return;
+  const merchant = normalizeMerchant(expense.merchant);
+  if (!isUsefulMerchant(merchant) || !categoryId) return;
   db.prepare(`
     INSERT INTO category_rules(pattern, category_id, use_count, updated_at)
     VALUES(?,?,1,datetime('now','localtime'))

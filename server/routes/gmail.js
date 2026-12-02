@@ -3,6 +3,7 @@ const express = require('express');
 const crypto = require('crypto');
 const { google } = require('googleapis');
 const db = require('../db');
+const { learnedCategory: findLearnedCategory } = require('../utils/category-memory');
 const { dateText, TZ, toBangkokIso } = require('../utils/date');
 const { findCrossSourceDuplicate } = require('../utils/duplicate');
 const { createGmailPush } = require('../utils/gmail-push');
@@ -179,14 +180,7 @@ function detectType(subject, body) {
 }
 
 function learnedCategory(subject, body, merchantName = '') {
-  const text = normalizeText(`${subject} ${body} ${merchantName}`).toLowerCase();
-  try {
-    const rules = db.prepare(`SELECT cr.pattern, c.name FROM category_rules cr JOIN categories c ON c.id=cr.category_id ORDER BY length(cr.pattern) DESC, cr.use_count DESC`).all();
-    const hit = rules.find(rule => rule.pattern && text.includes(String(rule.pattern).toLowerCase()));
-    return hit?.name || null;
-  } catch {
-    return null;
-  }
+  return findLearnedCategory(db, merchantName);
 }
 
 function classify(subject, body, merchantName = '') {
