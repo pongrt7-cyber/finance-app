@@ -12,6 +12,7 @@ require('./db/gmail-migrate');
 require('./db/category-memory-migrate');
 require('./db/import-fingerprint-migrate');
 require('./db/income-migrate');
+require('./db/buddhist-date-migrate');
 
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/income', require('./routes/income'));
