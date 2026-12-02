@@ -1,4 +1,7 @@
 let categories = [];
+let categoryMemoRules = [];
+let categoryMemoCategories = [];
+let categoryMemoLimit = 6;
 let trendChart = null;
 let currentTxnTab = 'expense';
 let currentStatsRange = 'month';
@@ -494,27 +497,79 @@ async function loadSettings() {
 async function loadCategoryMemos() {
   const host = document.getElementById('categoryMemoList');
   if (!host) return;
-  host.innerHTML = '<p class="empty-note">กำลังโหลดความจำ...</p>';
+  host.innerHTML = '<p class="empty-note">กำลังโหลดรายการความจำ...</p>';
   try {
     const [rules, availableCategories] = await Promise.all([
       API.get('/category-rules'),
       categories.length ? Promise.resolve(categories) : API.get('/categories')
     ]);
-    if (!rules.length) {
-      host.innerHTML = '<p class="empty-note">ยังไม่มี Memo ที่บันทึกไว้</p>';
-      return;
+    categoryMemoRules = Array.isArray(rules) ? rules : [];
+    categoryMemoCategories = Array.isArray(availableCategories) ? availableCategories : [];
+    categoryMemoLimit = 6;
+    const filter = document.getElementById('categoryMemoFilter');
+    if (filter) {
+      const current = filter.value || 'all';
+      filter.innerHTML = '<option value="all">ทุกหมวดหมู่</option>' + categoryMemoCategories
+        .map(c => `<option value="${Number(c.id)}">${escHtml(c.name)}</option>`).join('');
+      filter.value = [...filter.options].some(o => o.value === current) ? current : 'all';
     }
-    host.innerHTML = rules.map(rule => {
-      const options = availableCategories.map(category =>
-        `<option value="${Number(category.id)}" ${Number(category.id) === Number(rule.category_id) ? 'selected' : ''}>${escHtml(category.name)}</option>`
-      ).join('');
-      return `<div class="memo-rule" data-memo-id="${Number(rule.id)}">
-        <div class="memo-rule-main"><strong>${escHtml(rule.pattern)}</strong><small>ใช้แล้ว ${Number(rule.use_count || 0)} ครั้ง · ปรับล่าสุด ${escHtml(rule.updated_at || '-')}</small></div>
-        <div class="memo-rule-actions"><select class="field-input memo-category" aria-label="หมวดหมู่ของ ${escHtml(rule.pattern)}">${options}</select><button type="button" class="btn-secondary" onclick="saveCategoryMemo(${Number(rule.id)}, this)">บันทึก</button><button type="button" class="memo-delete" onclick="deleteCategoryMemo(${Number(rule.id)}, this)">ลบ</button></div>
-      </div>`;
-    }).join('');
+    renderCategoryMemos();
   } catch (error) {
-    host.innerHTML = `<p class="empty-note">โหลด Memo ไม่สำเร็จ: ${escHtml(error.message)}</p>`;
+    host.innerHTML = `<p class="empty-note">โหลดรายการความจำไม่สำเร็จ: ${escHtml(error.message)}</p>`;
+  }
+}
+
+function filterCategoryMemos() {
+  categoryMemoLimit = 6;
+  renderCategoryMemos();
+}
+
+function showMoreCategoryMemos() {
+  categoryMemoLimit += 6;
+  renderCategoryMemos();
+}
+
+function renderCategoryMemos() {
+  const host = document.getElementById('categoryMemoList');
+  if (!host) return;
+  const query = (document.getElementById('categoryMemoSearch')?.value || '').trim().toLocaleLowerCase('th-TH');
+  const categoryId = document.getElementById('categoryMemoFilter')?.value || 'all';
+  const matched = categoryMemoRules.filter(rule => {
+    const categoryName = rule.category_name || categoryMemoCategories.find(c => Number(c.id) === Number(rule.category_id))?.name || '';
+    const text = `${rule.pattern || ''} ${categoryName}`.toLocaleLowerCase('th-TH');
+    return (categoryId === 'all' || Number(rule.category_id) === Number(categoryId)) && (!query || text.includes(query));
+  });
+  const summary = document.getElementById('categoryMemoSummary');
+  if (summary) summary.innerHTML = `<strong>${matched.length.toLocaleString('th-TH')} รายการ</strong><span>จากทั้งหมด ${categoryMemoRules.length.toLocaleString('th-TH')} ความจำ</span>`;
+  const moreWrap = document.getElementById('categoryMemoMoreWrap');
+  if (!categoryMemoRules.length) {
+    host.innerHTML = '<div class="memo-empty"><strong>ยังไม่มีความจำหมวดหมู่</strong><p>เมื่อแก้หมวดหมู่รายการ ระบบจะจดจำชื่อร้านหรือผู้รับที่ตรงกันไว้ให้</p></div>';
+    moreWrap?.classList.add('hidden');
+    return;
+  }
+  if (!matched.length) {
+    host.innerHTML = '<div class="memo-empty"><strong>ไม่พบรายการที่ค้นหา</strong><p>ลองเปลี่ยนคำค้นหรือเลือกดูทุกหมวดหมู่</p></div>';
+    moreWrap?.classList.add('hidden');
+    return;
+  }
+  const visible = matched.slice(0, categoryMemoLimit);
+  host.innerHTML = visible.map(rule => {
+    const categoryName = rule.category_name || categoryMemoCategories.find(c => Number(c.id) === Number(rule.category_id))?.name || 'ยังไม่ระบุหมวดหมู่';
+    const options = categoryMemoCategories.map(category =>
+      `<option value="${Number(category.id)}" ${Number(category.id) === Number(rule.category_id) ? 'selected' : ''}>${escHtml(category.name)}</option>`
+    ).join('');
+    const date = rule.updated_at ? new Date(String(rule.updated_at).replace(' ', 'T') + (String(rule.updated_at).includes('Z') ? '' : 'Z')) : null;
+    const dateLabel = date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' }) : 'ไม่ระบุวันที่';
+    return `<article class="memo-rule" data-memo-id="${Number(rule.id)}">
+      <div class="memo-rule-top"><div class="memo-rule-copy"><span class="memo-rule-label">ชื่อร้าน / ผู้รับที่ระบบจำ</span><strong>${escHtml(rule.pattern)}</strong></div><span class="memo-category-badge">${escHtml(categoryName)}</span></div>
+      <div class="memo-rule-meta"><span>นำไปใช้แล้ว ${Number(rule.use_count || 0).toLocaleString('th-TH')} ครั้ง</span><span>แก้ไขล่าสุด ${dateLabel}</span></div>
+      <div class="memo-rule-edit"><label><span>เปลี่ยนหมวดหมู่</span><select class="field-input memo-category" aria-label="เลือกหมวดหมู่ใหม่">${options}</select></label><div class="memo-rule-actions"><button type="button" class="btn-secondary" onclick="saveCategoryMemo(${Number(rule.id)}, this)">บันทึกการเปลี่ยนแปลง</button><button type="button" class="memo-delete" onclick="deleteCategoryMemo(${Number(rule.id)}, this)">ลบความจำ</button></div></div>
+    </article>`;
+  }).join('');
+  if (moreWrap) {
+    moreWrap.classList.toggle('hidden', visible.length >= matched.length);
+    const button = moreWrap.querySelector('button');
+    if (button) button.textContent = `แสดงเพิ่มอีก ${Math.min(6, matched.length - visible.length)} รายการ`;
   }
 }
 
@@ -525,18 +580,18 @@ async function saveCategoryMemo(id, button) {
   button.disabled = true;
   try {
     await API.put(`/category-rules/${id}`, { category_id });
-    showToast('อัปเดต Memo แล้ว', 'success');
+    showToast('เปลี่ยนหมวดหมู่ของความจำแล้ว', 'success');
     await loadCategoryMemos();
   } catch (error) { showToast(error.message, 'error'); }
   finally { button.disabled = false; }
 }
 
 async function deleteCategoryMemo(id, button) {
-  if (!confirm('ลบความจำนี้? รายการรายจ่ายเดิมจะไม่ถูกลบหรือเปลี่ยนแปลง')) return;
+  if (!confirm('ต้องการลบความจำนี้ใช่ไหม? ระบบจะไม่ใช้ความจำนี้กับรายการใหม่ แต่รายการรายจ่ายเดิมจะไม่ถูกลบหรือเปลี่ยนแปลง')) return;
   button.disabled = true;
   try {
     await API.del(`/category-rules/${id}`);
-    showToast('ลบ Memo แล้ว', 'success');
+    showToast('ลบความจำแล้ว', 'success');
     await loadCategoryMemos();
   } catch (error) { showToast(error.message, 'error'); button.disabled = false; }
 }

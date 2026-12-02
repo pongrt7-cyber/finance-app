@@ -14,7 +14,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 <link rel="stylesheet" href="css/style.css?v=20261130-clean1">
 <link rel="stylesheet" href="css/income.css">
-<link rel="stylesheet" href="css/future-ui.css?v=20261202-memo1">
+<link rel="stylesheet" href="css/future-ui.css?v=20261202-memo2">
 </head>
 <body>
 
@@ -128,8 +128,14 @@
 
       <div class="card memo-manager-card">
         <div class="card-head"><p class="card-title">ความจำหมวดหมู่ (Memo)</p><button type="button" class="btn-secondary memo-refresh" onclick="loadCategoryMemos()">รีเฟรช</button></div>
-        <p class="memo-help">ระบบจะจำจากชื่อร้านหรือผู้รับที่ตรงกันเท่านั้น ไม่ใช้ข้อความทั่วไปในอีเมลมาตัดสินหมวดหมู่ คุณสามารถแก้หมวดหรือลบความจำที่ผิดได้ที่นี่</p>
+        <p class="memo-help">รายการนี้คือชื่อร้านหรือผู้รับที่ระบบจดจำไว้ เพื่อเลือกหมวดหมู่ให้รายการใหม่โดยอัตโนมัติ หากจำผิดสามารถเปลี่ยนหมวดหมู่หรือลบเฉพาะความจำนี้ได้ โดยไม่กระทบรายการเก่า</p>
+        <div id="categoryMemoSummary" class="memo-summary" aria-live="polite"></div>
+        <div class="memo-tools">
+          <label class="memo-search-wrap"><span>ค้นหาความจำ</span><input id="categoryMemoSearch" class="field-input" type="search" placeholder="พิมพ์ชื่อร้านหรือคำที่จำได้" oninput="filterCategoryMemos()"></label>
+          <label class="memo-filter-wrap"><span>หมวดหมู่</span><select id="categoryMemoFilter" class="field-input" onchange="filterCategoryMemos()"><option value="all">ทุกหมวดหมู่</option></select></label>
+        </div>
         <div id="categoryMemoList" class="memo-list"><p class="empty-note">กำลังโหลดความจำ...</p></div>
+        <div id="categoryMemoMoreWrap" class="memo-more-wrap hidden"><button type="button" class="btn-secondary" onclick="showMoreCategoryMemos()">แสดงรายการเพิ่มเติม</button></div>
       </div>
 
       <div class="card">
@@ -228,7 +234,7 @@
 
   <script src="js/api.js"></script>
   <script src="js/toast.js"></script>
-  <script src="js/app.js?v=20261202-memo1"></script>
+  <script src="js/app.js?v=20261202-memo2"></script>
   <script src="js/gmail.js?v=20261130-clean1"></script>
   <script src="js/gmail-audit.js?v=20261002-ui2"></script>
   <script src="js/monthly.js?v=20261202-highest1"></script>
