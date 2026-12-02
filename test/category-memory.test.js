@@ -9,7 +9,7 @@ test('normalizes merchant names consistently without removing meaningful digits'
 });
 
 test('rejects generic transfer and category labels as learned merchants', () => {
-  for (const value of ['โอนเงิน', 'ชำระเงิน', 'Transfer', 'ค่าห้อง', 'ค่าเน็ต', 'รายจ่าย', '123456']) {
+  for (const value of ['โอนเงิน', 'โอนไป SCB: XX', 'ชำระเงิน', 'ระบบรับชำระเงินบีม', 'พร้อมเพย์ E-Wallet', 'Transfer', 'ค่าห้อง', 'ค่าเน็ต', 'รายจ่าย', '123456']) {
     assert.equal(isUsefulMerchant(value), false, value);
   }
   assert.equal(isUsefulMerchant('หอพักคุณสมชาย'), true);
