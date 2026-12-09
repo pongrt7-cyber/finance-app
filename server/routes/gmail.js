@@ -4,6 +4,7 @@ const crypto = require('crypto');
 const { google } = require('googleapis');
 const db = require('../db');
 const { learnedCategory: findLearnedCategory } = require('../utils/category-memory');
+const { classifyMerchant } = require('../utils/category-classifier');
 const { dateText, TZ, toBangkokIso } = require('../utils/date');
 const { findCrossSourceDuplicate } = require('../utils/duplicate');
 const { createGmailPush } = require('../utils/gmail-push');
@@ -185,20 +186,7 @@ function learnedCategory(subject, body, merchantName = '') {
 
 function classify(subject, body, merchantName = '') {
   const learned = learnedCategory(subject, body, merchantName);
-  if (learned) return learned;
-  const t = normalizeText(`${subject} ${body}`).toLowerCase();
-  // Transfers are not internet/IT expenses. Keep them neutral unless a real merchant is identified.
-  if (/successfully\s+transfer|success transfer|รายการโอน|โอนเงินเสร็จสมบูรณ์|โอนเงินสำเร็จ/.test(t)) return 'อื่นๆ';
-  if (/food|restaurant|cafe|coffee|grabfood|lineman|7-eleven|lotus|big c|makro|อาหาร|ร้านอาหาร|กาแฟ|เครื่องดื่ม|ของกิน/.test(t)) return 'ค่ากิน';
-  if (/shopee|lazada|amazon|shopping|ของใช้|สินค้า|ช้อป/.test(t)) return 'ของใช้';
-  if (/fuel|gas station|ptt|น้ำมัน|ปั๊ม/.test(t)) return 'ค่าน้ำมัน';
-  if (/netflix|spotify|youtube premium|subscription|สมาชิก|สตรีม/.test(t)) return 'อื่นๆ';
-  if (/phone|mobile|internet|ais|true|dtac|ค่าโทร|อินเทอร์เน็ต|โทรศัพท์/.test(t)) return 'ค่าเน็ต';
-  if (/rent|ค่าเช่า|ค่าห้อง/.test(t)) return 'ค่าห้อง';
-  if (/computer|laptop|iphone|ipad|it|อุปกรณ์ไอที/.test(t)) return 'อุปกรณ์ไอที';
-  if (/shirt|clothes|เสื้อผ้า|เครื่องแต่งกาย/.test(t)) return 'เสื้อผ้า';
-  if (/game|gaming|เกม/.test(t)) return 'เกม';
-  return 'อื่นๆ';
+  return learned || classifyMerchant(merchantName);
 }
 
 function merchant(subject, body) {
