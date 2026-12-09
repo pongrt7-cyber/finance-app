@@ -25,3 +25,21 @@ test('learned category matches exact merchant only, never arbitrary email body t
   assert.equal(learnedCategory(db, 'โอนเงิน'), null);
   db.close();
 });
+
+
+const { classifyMerchant } = require('../server/utils/category-classifier');
+
+test('does not guess a category when Gmail has no identifiable merchant', () => {
+  assert.equal(classifyMerchant(''), 'อื่นๆ');
+  assert.equal(classifyMerchant('โอนไป คุณสมชาย'), 'อื่นๆ');
+  assert.equal(classifyMerchant('ร้านค้า'), 'อื่นๆ');
+  assert.equal(classifyMerchant('ของใช้'), 'อื่นๆ');
+});
+
+test('classifies only recognizable merchant names', () => {
+  assert.equal(classifyMerchant('Shopee'), 'ของใช้');
+  assert.equal(classifyMerchant('LINE MAN'), 'ค่ากิน');
+  assert.equal(classifyMerchant('PTT'), 'ค่าน้ำมัน');
+  assert.equal(classifyMerchant('AIS'), 'ค่าเน็ต');
+  assert.equal(classifyMerchant('หอพักคุณสมชาย'), 'อื่นๆ');
+});
