@@ -37,7 +37,7 @@ router.get('/analysis', async (req, res) => {
     const expenseRows = db.prepare(`SELECT e.amount, e.merchant, c.name AS category, e.expense_date
       FROM expenses e JOIN categories c ON c.id=e.category_id
       WHERE e.expense_date LIKE ? ORDER BY e.expense_date ASC, e.id ASC`).all(`${month}%`);
-    const income = Number(db.prepare('SELECT COALESCE(SUM(amount),0) AS amount FROM income_entries WHERE month=? AND source IN ('manual','legacy')').get(month)?.amount || 0);
+    const income = Number(db.prepare("SELECT COALESCE(SUM(amount),0) AS amount FROM income_entries WHERE month=? AND source IN ('manual','legacy')").get(month)?.amount || 0);
     const expense = expenseRows.reduce((sum, r) => sum + Number(r.amount || 0), 0);
     const remaining = income - expense;
     const start = new Date(`${month}-01T00:00:00`);
@@ -45,7 +45,7 @@ router.get('/analysis', async (req, res) => {
     for (let i = 1; i <= 6; i++) {
       const d = new Date(start.getFullYear(), start.getMonth() - i, 1);
       const m = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-      const inc = Number(db.prepare('SELECT COALESCE(SUM(amount),0) AS amount FROM income_entries WHERE month=? AND source IN ('manual','legacy')').get(m)?.amount || 0);
+      const inc = Number(db.prepare("SELECT COALESCE(SUM(amount),0) AS amount FROM income_entries WHERE month=? AND source IN ('manual','legacy')").get(m)?.amount || 0);
       const exp = Number(db.prepare('SELECT COALESCE(SUM(amount),0) AS total FROM expenses WHERE expense_date LIKE ?').get(`${m}%`).total || 0);
       history.push({ month: m, income: inc, expense: exp, remaining: inc - exp });
     }
