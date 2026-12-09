@@ -1,0 +1,116 @@
+/* Mobile-first interaction pass. Uses only transform/opacity for low-cost animation. */
+@keyframes mobileViewEnter {
+  from { opacity:0; transform:translate3d(10px,0,0); }
+  to { opacity:1; transform:translate3d(0,0,0); }
+}
+@keyframes mobileSheetEnter {
+  from { opacity:.75; transform:translate3d(0,28px,0); }
+  to { opacity:1; transform:translate3d(0,0,0); }
+}
+@keyframes mobileNavIndicator {
+  from { transform:scaleX(.35); opacity:.35; }
+  to { transform:scaleX(1); opacity:1; }
+}
+@keyframes mobilePressPulse {
+  0% { transform:scale(1); }
+  45% { transform:scale(.975); }
+  100% { transform:scale(1); }
+}
+
+@media (max-width: 640px) and (prefers-reduced-motion: no-preference) {
+  /* Make screen changes perceptible on touch devices without adding page weight. */
+  .view:not(.hidden) {
+    animation:mobileViewEnter .24s cubic-bezier(.2,.7,.2,1) both;
+  }
+
+  /* Bottom sheet enters from the bottom edge, matching its mobile interaction model. */
+  .modal-overlay:not(.hidden) .modal-sheet {
+    animation:mobileSheetEnter .28s cubic-bezier(.2,.7,.2,1) both;
+    will-change:transform,opacity;
+  }
+
+  /* Immediate tactile response; no hover-dependent effects. */
+  .qa-btn,.btn-primary,.btn-secondary,.gmail-fetch-btn,.month-arrow,
+  .ticket-expense-link,.latest-box-btn,.calendar-day,.nav-btn,
+  .memo-rule-trigger,.tag-btn,.seg-btn,.modal-tab {
+    -webkit-tap-highlight-color:transparent;
+    touch-action:manipulation;
+  }
+  .qa-btn:active,.btn-primary:active,.btn-secondary:active,
+  .gmail-fetch-btn:active,.month-arrow:active,.ticket-expense-link:active,
+  .latest-box-btn:active,.calendar-day:active,.memo-rule-trigger:active,
+  .tag-btn:active,.seg-btn:active,.modal-tab:active {
+    transform:scale(.975);
+    transition-duration:.08s;
+  }
+
+  /* Day cells have a visible selected state and a short touch response. */
+  .calendar-day {
+    transition:transform .12s ease,box-shadow .12s ease,filter .12s ease;
+  }
+  .calendar-day:active:not(.selected) {
+    transform:scale(.94);
+    filter:brightness(.97);
+  }
+  .calendar-day.selected {
+    box-shadow:0 0 0 2px rgba(69,105,76,.18),0 3px 9px rgba(38,57,41,.08);
+  }
+
+  /* Active tab indicator is visible even when the user cannot hover. */
+  .bottomnav {
+    padding-bottom:max(5px,env(safe-area-inset-bottom));
+  }
+  .nav-btn {
+    position:relative;
+    min-height:54px;
+    padding-top:9px;
+    padding-bottom:8px;
+  }
+  .nav-btn::before {
+    content:"";
+    position:absolute;
+    top:0;
+    left:50%;
+    width:26px;
+    height:3px;
+    border-radius:0 0 4px 4px;
+    background:#66816a;
+    opacity:0;
+    transform:translateX(-50%) scaleX(.35);
+  }
+  .nav-btn.active::before {
+    opacity:1;
+    animation:mobileNavIndicator .2s ease-out both;
+  }
+  .nav-btn.active .nav-icon {
+    transform:translateY(-1px) scale(1.04);
+  }
+
+  /* Keep cards steady; only interactive card surfaces respond to touch. */
+  .ticket-expense-link,.latest-box-btn {
+    transition:transform .12s ease,background-color .12s ease,border-color .12s ease;
+  }
+  .ticket-expense-link:active,.latest-box-btn:active {
+    background-color:#f0f4ef;
+    border-color:#dce6dc;
+  }
+
+  /* Avoid oversized blur and expensive shadow work on smaller devices. */
+  .topbar,.bottomnav {
+    -webkit-backdrop-filter:blur(10px);
+    backdrop-filter:blur(10px);
+  }
+}
+
+@media (max-width: 640px) and (prefers-reduced-motion: reduce) {
+  .view:not(.hidden),.modal-overlay:not(.hidden) .modal-sheet,
+  .nav-btn.active::before {
+    animation:none!important;
+  }
+  .qa-btn:active,.btn-primary:active,.btn-secondary:active,
+  .gmail-fetch-btn:active,.month-arrow:active,.ticket-expense-link:active,
+  .latest-box-btn:active,.calendar-day:active,.memo-rule-trigger:active,
+  .tag-btn:active,.seg-btn:active,.modal-tab:active {
+    transform:none!important;
+  }
+}
