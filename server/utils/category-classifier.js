@@ -6,7 +6,7 @@ function classifyMerchant(merchantName = '') {
 
   // Only classify from the extracted merchant/recipient name. Bank notification
   // wording such as "ซื้อสินค้า" is generic and must never determine a category.
-  if (/food|restaurant|cafe|coffee|grabfood|foodpanda|line\\s*man|7-eleven|lotus|big c|makro|อาหาร|ร้านอาหาร|กาแฟ|เครื่องดื่ม|ของกิน/i.test(t)) return 'ค่ากิน';
+  if (/food|restaurant|cafe|coffee|grabfood|foodpanda|line\s*man|7-eleven|lotus|big c|makro|อาหาร|ร้านอาหาร|กาแฟ|เครื่องดื่ม|ของกิน/i.test(t)) return 'ค่ากิน';
   if (/shopee|lazada|amazon|shopping/i.test(t)) return 'ของใช้';
   if (/fuel|gas station|ptt|น้ำมัน|ปั๊ม/i.test(t)) return 'ค่าน้ำมัน';
   if (/netflix|spotify|youtube premium|subscription|สมาชิก|สตรีม/i.test(t)) return 'อื่นๆ';
