@@ -275,3 +275,110 @@ body { font-family:'Sarabun',sans-serif; letter-spacing:0; }
   .behavior-stat{min-height:66px;padding:10px}
   .behavior-stat strong{font-size:14px}
 }
+
+
+/* Subtle motion polish for the expense calendar */
+@keyframes calendarSectionEnter {
+  from { opacity:0; transform:translateY(12px) scale(.99); }
+  to { opacity:1; transform:translateY(0) scale(1); }
+}
+@keyframes calendarDayEnter {
+  from { opacity:0; transform:translateY(7px) scale(.94); }
+  to { opacity:1; transform:translateY(0) scale(1); }
+}
+@keyframes calendarBarGrow {
+  from { transform:scaleX(.02); }
+  to { transform:scaleX(1); }
+}
+@keyframes calendarDetailEnter {
+  from { opacity:0; transform:translateX(-5px); }
+  to { opacity:1; transform:translateX(0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #view-monthly:not(.hidden) .monthly-toolbar {
+    animation:calendarSectionEnter .38s cubic-bezier(.2,.7,.2,1) both;
+  }
+  #view-monthly:not(.hidden) .spending-calendar-card {
+    animation:calendarSectionEnter .48s cubic-bezier(.2,.7,.2,1) .05s both;
+  }
+  #view-monthly:not(.hidden) .monthly-insights .monthly-extra-section {
+    animation:calendarSectionEnter .42s cubic-bezier(.2,.7,.2,1) both;
+  }
+  #view-monthly:not(.hidden) .monthly-extra-section:nth-child(1) { animation-delay:.10s; }
+  #view-monthly:not(.hidden) .monthly-extra-section:nth-child(2) { animation-delay:.16s; }
+  #view-monthly:not(.hidden) .monthly-extra-section:nth-child(3) { animation-delay:.22s; }
+  #view-monthly:not(.hidden) .monthly-extra-section:nth-child(4) { animation-delay:.28s; }
+
+  .calendar-day {
+    animation:calendarDayEnter .34s cubic-bezier(.2,.7,.2,1) both;
+    animation-delay:calc(var(--day-index, 0) * 11ms);
+    transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;
+  }
+  .calendar-day.selected {
+    box-shadow:0 0 0 3px rgba(69,105,76,.12),0 4px 10px rgba(38,57,41,.10);
+    transform:translateY(-1px);
+  }
+  .calendar-day-detail .calendar-expense-row {
+    animation:calendarDetailEnter .24s ease both;
+  }
+  .calendar-expense-row:nth-child(2) { animation-delay:.035s; }
+  .calendar-expense-row:nth-child(3) { animation-delay:.07s; }
+  .calendar-expense-row:nth-child(4) { animation-delay:.105s; }
+  .calendar-expense-row:nth-child(5) { animation-delay:.14s; }
+
+  .behavior-stat {
+    transition:transform .18s ease,background-color .18s ease,box-shadow .18s ease;
+  }
+  .category-insight-track span,.year-trend-track span {
+    transform:scaleX(.02);
+    transform-origin:left center;
+    animation:calendarBarGrow .75s cubic-bezier(.2,.7,.2,1) both;
+  }
+  .category-insight-row:nth-child(2) .category-insight-track span,
+  .year-trend-row:nth-child(2) .year-trend-track span { animation-delay:.07s; }
+  .category-insight-row:nth-child(3) .category-insight-track span,
+  .year-trend-row:nth-child(3) .year-trend-track span { animation-delay:.14s; }
+  .category-insight-row:nth-child(4) .category-insight-track span,
+  .year-trend-row:nth-child(4) .year-trend-track span { animation-delay:.21s; }
+
+  .merchant-insight-row {
+    transition:background-color .16s ease,transform .16s ease;
+  }
+  .monthly-toolbar .month-arrow,.monthly-toolbar .field-input {
+    transition:transform .16s ease,background-color .16s ease,box-shadow .16s ease;
+  }
+}
+@media (hover:hover) and (prefers-reduced-motion: no-preference) {
+  .spending-calendar-card:hover,.monthly-insights .monthly-extra-section:hover {
+    transform:translateY(-2px);
+    box-shadow:0 11px 28px rgba(31,42,33,.075);
+  }
+  .calendar-day:hover:not(.selected) {
+    transform:translateY(-2px) scale(1.045);
+    filter:saturate(1.08);
+    box-shadow:0 5px 12px rgba(31,42,33,.12);
+    z-index:1;
+  }
+  .behavior-stat:hover,.merchant-insight-row:hover {
+    transform:translateY(-2px);
+    background-color:#f3f6f1;
+  }
+  .monthly-toolbar .month-arrow:hover {
+    transform:translateY(-2px);
+    background:#e8efe7;
+    box-shadow:0 4px 10px rgba(31,42,33,.08);
+  }
+  .monthly-toolbar .field-input:hover {
+    box-shadow:0 2px 8px rgba(31,42,33,.06);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #view-monthly:not(.hidden) .monthly-toolbar,
+  #view-monthly:not(.hidden) .spending-calendar-card,
+  #view-monthly:not(.hidden) .monthly-extra-section,
+  .calendar-day,.calendar-day-detail .calendar-expense-row,
+  .category-insight-track span,.year-trend-track span {
+    animation:none!important;
+    transition:none!important;
+  }
+}
