@@ -19,8 +19,10 @@ CREATE TABLE IF NOT EXISTS income_entries (
   locked INTEGER DEFAULT 0,
   source TEXT DEFAULT 'manual',
   created_at TEXT DEFAULT (datetime('now', 'localtime'))
-);
+ );
 CREATE INDEX IF NOT EXISTS idx_income_entries_month ON income_entries(month);
+CREATE INDEX IF NOT EXISTS idx_income_entries_month_source ON income_entries(month, source);
+CREATE INDEX IF NOT EXISTS idx_income_entries_date_source ON income_entries(income_date, source);
 CREATE INDEX IF NOT EXISTS idx_income_entries_date ON income_entries(income_date);
 
 CREATE TABLE IF NOT EXISTS categories (
@@ -43,6 +45,8 @@ CREATE TABLE IF NOT EXISTS expenses (
   created_at TEXT DEFAULT (datetime('now', 'localtime')),
   FOREIGN KEY (category_id) REFERENCES categories(id)
 );
+CREATE INDEX IF NOT EXISTS idx_expenses_date_time ON expenses(expense_date DESC, expense_time DESC, id DESC);
+CREATE INDEX IF NOT EXISTS idx_expenses_source_date ON expenses(source, expense_date);
 
 CREATE TABLE IF NOT EXISTS budgets (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
