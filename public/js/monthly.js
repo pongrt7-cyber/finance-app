@@ -67,20 +67,20 @@
 
           <div class="monthly-insights">
             <section class="card monthly-extra-section">
-              <div class="card-head"><p class="card-title">พฤติกรรมการใช้เงิน</p></div>
-              <div id="monthlyMetrics"></div>
+              <div class="insight-card-head"><span class="insight-card-index">01</span><div><p class="card-title">พฤติกรรมการใช้เงิน</p><span class="insight-card-caption">ภาพรวมการใช้จ่ายในเดือนนี้</span></div></div>
+              <div id="monthlyMetrics" class="behavior-grid"></div>
             </section>
             <section class="card monthly-extra-section">
-              <div class="card-head"><p class="card-title">ค่าใช้จ่ายตามหมวด</p></div>
-              <div id="monthlyCategories"></div>
+              <div class="insight-card-head"><span class="insight-card-index">02</span><div><p class="card-title">ค่าใช้จ่ายตามหมวด</p><span class="insight-card-caption">สัดส่วนค่าใช้จ่ายแต่ละประเภท</span></div></div>
+              <div id="monthlyCategories" class="category-insight-list"></div>
             </section>
             <section class="card monthly-extra-section">
-              <div class="card-head"><p class="card-title">ร้านค้าที่มียอดใช้จ่ายสูงสุด</p></div>
-              <ul id="monthlyMerchants" class="monthly-list"></ul>
+              <div class="insight-card-head"><span class="insight-card-index">03</span><div><p class="card-title">ร้านค้าที่มียอดใช้จ่ายสูงสุด</p><span class="insight-card-caption">ร้านค้าหรือผู้รับเงินที่มียอดรวมสูง</span></div></div>
+              <ul id="monthlyMerchants" class="monthly-list merchant-insight-list"></ul>
             </section>
             <section class="card monthly-extra-section">
-              <div class="card-head"><p class="card-title">แนวโน้ม 12 เดือน</p></div>
-              <div id="monthlyOverview"></div>
+              <div class="insight-card-head"><span class="insight-card-index">04</span><div><p class="card-title">แนวโน้ม 12 เดือน</p><span class="insight-card-caption">เปรียบเทียบยอดรายรับและรายจ่ายย้อนหลัง</span></div></div>
+              <div id="monthlyOverview" class="year-trend"></div>
             </section>
           </div>
         </section>`);
@@ -127,12 +127,12 @@
     try {
       const d = await API.get(`/monthly/month/${selectedMonth}`);
       document.getElementById('monthlyMetrics').innerHTML = [
-        ['จำนวนธุรกรรม', `${d.transactionCount.toLocaleString('th-TH')} รายการ`],
-        ['วันที่มีการใช้จ่าย', `${d.activeDays.toLocaleString('th-TH')} วัน`],
-        ['เฉลี่ยต่อวันที่มีรายการ', money(d.avgPerDay)],
-        ['เฉลี่ยต่อวันตามปฏิทิน', money(d.avgPerCalendarDay)],
-        ['เดือนก่อน', `${monthLabel(d.previous.month)} · รายจ่าย ${money(d.previous.expense)}`]
-      ].map(([a,b]) => `<div class="metric-row"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('');
+        ['จำนวนรายการทั้งหมด', `${d.transactionCount.toLocaleString('th-TH')} รายการ`],
+        ['วันที่มีรายจ่าย', `${d.activeDays.toLocaleString('th-TH')} วัน`],
+        ['เฉลี่ยในวันที่มีรายการ', money(d.avgPerDay)],
+        ['เฉลี่ยต่อวันในเดือน', money(d.avgPerCalendarDay)],
+        [`เทียบกับ${monthLabel(d.previous.month)}`, money(d.previous.expense)]
+      ].map(([label,value], index) => `<div class="behavior-stat behavior-stat-${index + 1}"><span>${esc(label)}</span><strong>${esc(value)}</strong></div>`).join('');
       renderCategories(d.categories);
       renderMerchants(d.merchants);
       renderOverview();
@@ -317,12 +317,23 @@
     const box = document.getElementById('monthlyCategories');
     if (!rows.length) { box.innerHTML = '<p class="empty-note">ยังไม่มีรายจ่ายในเดือนนี้</p>'; return; }
     const max = Math.max(...rows.map(r => r.total), 1);
-    box.innerHTML = rows.map(r => `<div class="metric-row"><div style="flex:1"><div>${esc(r.name)} <span class="muted">(${r.count} รายการ · ${r.share.toFixed(1)}%)</span></div><div class="monthly-bar"><span style="width:${Math.max(2, r.total/max*100).toFixed(0)}%"></span></div></div><b>${money(r.total)}</b></div>`).join('');
+    box.innerHTML = rows.map((r, index) => `<div class="category-insight-row">
+      <div class="category-insight-top">
+        <span class="category-insight-rank">${index + 1}</span>
+        <div class="category-insight-copy"><strong>${esc(r.name)}</strong><span>${r.count.toLocaleString('th-TH')} รายการ · ${r.share.toFixed(1)}%</span></div>
+        <b>${money(r.total)}</b>
+      </div>
+      <div class="category-insight-track"><span style="width:${Math.max(2, r.total/max*100).toFixed(0)}%"></span></div>
+    </div>`).join('');
   }
 
   function renderMerchants(rows) {
     const ul = document.getElementById('monthlyMerchants');
-    ul.innerHTML = rows.length ? rows.slice(0, 8).map((r,i) => `<li><div><strong>${i+1}. ${esc(r.name)}</strong><div class="muted">${r.count} รายการ</div></div><strong class="mono">${money(r.total)}</strong></li>`).join('') : '<li class="empty-note">ยังไม่มีข้อมูล</li>';
+    ul.innerHTML = rows.length ? rows.slice(0, 8).map((r,i) => `<li class="merchant-insight-row">
+      <span class="merchant-insight-rank">${String(i+1).padStart(2,'0')}</span>
+      <div class="merchant-insight-copy"><strong>${esc(r.name)}</strong><span>${r.count.toLocaleString('th-TH')} รายการ</span></div>
+      <b>${money(r.total)}</b>
+    </li>`).join('') : '<li class="empty-note">ยังไม่มีข้อมูล</li>';
   }
 
   async function renderOverview() {
@@ -331,8 +342,12 @@
       monthsCache = d.months || [];
       const rows = [...monthsCache].sort((a,b) => a.month.localeCompare(b.month));
       if (!rows.length) { document.getElementById('monthlyOverview').innerHTML = '<p class="empty-note">ยังไม่มีข้อมูลเพียงพอ</p>'; return; }
-      const max = Math.max(...rows.map(r => Math.max(r.income, r.expense)), 1);
-      document.getElementById('monthlyOverview').innerHTML = `<table class="mini-table"><thead><tr><th>เดือน</th><th>รายรับ</th><th>รายจ่าย</th><th>เหลือ</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(monthLabel(r.month))}</td><td>${money(r.income)}</td><td>${money(r.expense)}</td><td>${money(r.remaining)}</td></tr>`).join('')}</tbody></table><div style="margin-top:12px">${rows.map(r => `<div style="margin-bottom:8px;font-size:11.5px"><div style="display:flex;justify-content:space-between"><span>${esc(monthLabel(r.month))}</span><span class="mono">${money(r.expense)}</span></div><div class="monthly-bar"><span style="width:${(r.expense/max*100).toFixed(0)}%"></span></div></div>`).join('')}</div>`;
+      const max = Math.max(...rows.map(r => r.expense), 1);
+      document.getElementById('monthlyOverview').innerHTML = `<div class="year-trend-list">${rows.map(r => `<div class="year-trend-row">
+        <div class="year-trend-top"><strong>${esc(monthLabel(r.month))}</strong><b>${money(r.expense)}</b></div>
+        <div class="year-trend-track"><span style="width:${(r.expense/max*100).toFixed(1)}%"></span></div>
+        <div class="year-trend-meta"><span>รายรับ ${money(r.income)}</span><span>คงเหลือ ${money(r.remaining)}</span></div>
+      </div>`).join('')}</div>`;
     } catch (e) { document.getElementById('monthlyOverview').innerHTML = `<p class="empty-note">${esc(e.message)}</p>`; }
   }
 
