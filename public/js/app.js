@@ -4,6 +4,7 @@ let categoryMemoCategories = [];
 let categoryMemoLimit = 6;
 let categoryMemoExpandedId = null;
 let trendChart = null;
+let chartJsPromise = null;
 let currentTxnTab = 'expense';
 let currentStatsRange = 'month';
 let currentPayment = 'โอน';
@@ -106,6 +107,7 @@ async function loadDashboardExpenseHistory(monthOverride) {
 /* ---------------- Dashboard ---------------- */
 async function loadDashboard() {
   try {
+    const budgetPromise = loadBudgetWidget();
     const d = await API.get('/stats/dashboard');
     const setText = (id, value) => {
       const element = document.getElementById(id);
@@ -126,7 +128,7 @@ async function loadDashboard() {
     renderCategoryBars(d.byCategory);
     renderLatestBox(d.recent || []);
     if (dashboardExpenseHistoryOpen) loadDashboardExpenseHistory(d.month);
-    loadBudgetWidget();
+    await budgetPromise;
   } catch (e) {
     showToast(e.message, 'error');
   }
@@ -436,9 +438,23 @@ document.querySelectorAll('#statsRangeTabs .seg-btn').forEach(btn => {
   });
 });
 
+function ensureChartJs() {
+  if (window.Chart) return Promise.resolve();
+  if (!chartJsPromise) {
+    chartJsPromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://cdn.jsdelivr.net/npm/chart.js@4';
+      script.onload = resolve;
+      script.onerror = () => { chartJsPromise = null; reject(new Error('โหลดกราฟไม่สำเร็จ กรุณาลองใหม่')); };
+      document.head.appendChild(script);
+    });
+  }
+  return chartJsPromise;
+}
+
 async function loadStats(range) {
   try {
-    const d = await API.get(`/stats/period/${range}`);
+    const [d] = await Promise.all([API.get(`/stats/period/${range}`), ensureChartJs()]);
     document.getElementById('statTotal').textContent = fmt(d.total);
     document.getElementById('statTop').textContent = d.topExpense ? fmt(d.topExpense.amount) : fmt(0);
 
@@ -616,9 +632,11 @@ async function saveAdminPassword() {
 
 /* ---------------- Init ---------------- */
 (async function init() {
-  await loadCategories();
+  const categoriesPromise = loadCategories();
+  const dashboardPromise = loadDashboard();
+  await categoriesPromise;
   initCategoryPicker();
-  await loadDashboard();
+  await dashboardPromise;
 })();
 
 
