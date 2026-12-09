@@ -112,8 +112,8 @@ async function loadDashboard() {
       if (element) element.textContent = value;
     };
     setText('dashRemaining', fmt(d.remaining));
-    setText('dashSalary', fmt(d.salary));
-    setText('dashIncome', fmt(d.salary));
+    setText('dashSalary', fmt(d.totalIncome));
+    setText('dashIncome', fmt(d.totalIncome));
     setText('dashExpense', fmt(d.totalExpense));
     setText('dashExpenseHistoryAmount', fmt(d.totalExpense));
     setText('dashRemainStat', fmt(d.remaining));
@@ -455,16 +455,8 @@ async function loadStats(range) {
       `).join('')
       : '<li class="plain empty-note">ยังไม่มีรายจ่ายช่วงนี้</li>';
 
-    // รายรับ vs รายจ่าย — รายรับนับเฉพาะเงินเดือนเดือนปัจจุบัน (บันทึกเป็นรายเดือนเท่านั้น)
-    let income = 0;
-    const currentMonth = new Date().toISOString().slice(0, 7);
-    if (d.to.startsWith(currentMonth) || range === 'month' || range === 'year') {
-      try {
-        const inc = await API.get('/income/current');
-        income = inc.amount || 0;
-      } catch { /* ignore */ }
-    }
-    renderTrendChart(income, d.total);
+    // รายรับและรายจ่ายใช้ช่วงวันที่เดียวกัน และนับเฉพาะรายรับที่บันทึกเอง
+    renderTrendChart(d.income, d.total);
   } catch (e) { showToast(e.message, 'error'); }
 }
 
