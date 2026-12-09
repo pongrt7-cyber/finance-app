@@ -162,16 +162,16 @@ router.get('/month/:month', (req, res) => {
   const pattern = `${month}%`;
   const prevPattern = `${prevMonth}%`;
 
-  const incomeRow = db.prepare('SELECT COALESCE(SUM(amount),0) AS amount FROM income_entries WHERE month=?').get(month);
+  const incomeRow = db.prepare("SELECT COALESCE(SUM(amount),0) AS amount FROM income_entries WHERE month=? AND source IN ('manual','legacy')").get(month);
   const income = Number(incomeRow?.amount || 0);
   const expense = Number(db.prepare('SELECT COALESCE(SUM(amount),0) AS total FROM expenses WHERE expense_date LIKE ?').get(pattern).total || 0);
   const previousExpense = Number(db.prepare('SELECT COALESCE(SUM(amount),0) AS total FROM expenses WHERE expense_date LIKE ?').get(prevPattern).total || 0);
-  const previousIncome = Number(db.prepare('SELECT COALESCE(SUM(amount),0) AS amount FROM income_entries WHERE month=?').get(prevMonth)?.amount || 0);
+  const previousIncome = Number(db.prepare("SELECT COALESCE(SUM(amount),0) AS amount FROM income_entries WHERE month=? AND source IN ('manual','legacy')").get(prevMonth)?.amount || 0);
   const remaining = income - expense;
   const transactionCount = Number(db.prepare('SELECT COUNT(*) AS count FROM expenses WHERE expense_date LIKE ?').get(pattern).count || 0);
 
   const categories = db.prepare(`SELECT c.name, SUM(e.amount) AS total, COUNT(*) AS count
-    FROM expenses e JOIN categories c ON c.id=e.category_id WHERE e.expense_date LIKE ?
+    FROM expenses e LEFT JOIN categories c ON c.id=e.category_id WHERE e.expense_date LIKE ?
     GROUP BY c.id ORDER BY total DESC`).all(pattern).map(r => ({ ...r, total: Number(r.total || 0), count: Number(r.count || 0) }));
   const totalForShare = expense || 1;
   categories.forEach(r => { r.share = (r.total / totalForShare) * 100; });
@@ -226,7 +226,7 @@ router.get('/month/:month', (req, res) => {
 
 router.get('/overview/list', (req, res) => {
   const limit = Math.min(Math.max(Number(req.query.limit || 12), 1), 24);
-  const rows = db.prepare(`SELECT month, COALESCE(SUM(amount),0) AS income FROM income_entries GROUP BY month ORDER BY month DESC LIMIT ?`).all(limit);
+  const rows = db.prepare("SELECT month, COALESCE(SUM(amount),0) AS income FROM income_entries WHERE source IN ('manual','legacy') GROUP BY month ORDER BY month DESC LIMIT ?").all(limit);
   const months = new Map(rows.map(r => [r.month, Number(r.income || 0)]));
   const expenseRows = db.prepare(`SELECT substr(expense_date,1,7) AS month, SUM(amount) AS expense
     FROM expenses GROUP BY substr(expense_date,1,7) ORDER BY month DESC LIMIT ?`).all(limit);

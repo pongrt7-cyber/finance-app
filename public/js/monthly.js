@@ -1,6 +1,7 @@
 (() => {
   const esc = (v = '') => String(v).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
-  let selectedMonth = new Date().toISOString().slice(0, 7);
+  const currentMonthLocal = () => { const now = new Date(); return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`; };
+  let selectedMonth = currentMonthLocal();
   let monthsCache = [];
 
   function money(n) {
@@ -90,7 +91,7 @@
     });
     document.getElementById('monthlyNext')?.addEventListener('click', () => {
       const next = shiftMonth(selectedMonth, 1);
-      const current = new Date().toISOString().slice(0,7);
+      const current = currentMonthLocal();
       if (next <= current) { selectedMonth = next; renderMonthly(); }
     });
     document.getElementById('monthlySelect')?.addEventListener('change', e => {
@@ -176,7 +177,7 @@
     const box = document.getElementById('monthlyForecast');
     const f = d.budgetIntelligence?.forecast;
     if (!box || !f) return;
-    if (d.month !== new Date().toISOString().slice(0,7)) {
+    if (d.month !== currentMonthLocal()) {
       box.innerHTML = `<div class="forecast-box"><div class="forecast-stat"><div class="label">ยอดจริง</div><div class="value">${money(d.expense)}</div></div><div class="forecast-stat"><div class="label">เหลือสุทธิ</div><div class="value">${money(d.remaining)}</div></div><div class="forecast-stat"><div class="label">สถานะ</div><div class="value">ปิดเดือน</div></div></div><p class="forecast-note">เดือนที่ปิดแล้วใช้ยอดจริง ไม่คาดการณ์เพิ่ม</p>`;
       return;
     }

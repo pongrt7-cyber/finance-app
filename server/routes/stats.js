@@ -18,8 +18,8 @@ function daysPassedInMonth(month) {
 // Dashboard summary for current month
 router.get('/dashboard', (req, res) => {
   const month = currentMonth();
-  const income = db.prepare("SELECT COALESCE(SUM(amount),0) AS amount FROM income_entries WHERE month = ? AND (source = 'manual' OR source = 'legacy')").get(month);
-  const salary = Number(income?.amount || 0);
+  const incomeRow = db.prepare("SELECT COALESCE(SUM(amount),0) AS amount FROM income_entries WHERE month = ? AND source IN ('manual','legacy')").get(month);
+  const totalIncome = Number(incomeRow?.amount || 0);
 
   const totalRow = db.prepare(`
     SELECT COALESCE(SUM(amount), 0) AS total FROM expenses
@@ -27,8 +27,8 @@ router.get('/dashboard', (req, res) => {
   `).get(`${month}%`);
   const totalExpense = totalRow.total;
 
-  const remaining = salary - totalExpense;
-  const usedPct = salary > 0 ? (totalExpense / salary) * 100 : 0;
+  const remaining = totalIncome - totalExpense;
+  const usedPct = totalIncome > 0 ? (totalExpense / totalIncome) * 100 : 0;
 
   const totalDays = daysInMonth(month);
   const passed = daysPassedInMonth(month);
@@ -36,21 +36,21 @@ router.get('/dashboard', (req, res) => {
   const dailyBudget = remaining > 0 ? remaining / remainingDays : 0;
 
   const byCategory = db.prepare(`
-    SELECT c.name, SUM(e.amount) AS total
-    FROM expenses e JOIN categories c ON c.id = e.category_id
+    SELECT COALESCE(c.name,'ไม่ระบุ') AS name, SUM(e.amount) AS total
+    FROM expenses e LEFT JOIN categories c ON c.id = e.category_id
     WHERE e.expense_date LIKE ?
     GROUP BY c.id ORDER BY total DESC
   `).all(`${month}%`);
 
   const recent = db.prepare(`
     SELECT e.*, c.name AS category_name FROM expenses e
-    JOIN categories c ON c.id = e.category_id
+    LEFT JOIN categories c ON c.id = e.category_id
     ORDER BY e.expense_date DESC, e.expense_time DESC, e.id DESC LIMIT 10
   `).all();
 
   res.json({
     month,
-    salary,
+    totalIncome,
     totalExpense,
     remaining,
     usedPct: Math.round(usedPct * 10) / 10,
@@ -68,8 +68,9 @@ router.get('/period/:range', (req, res) => {
   const localToday = currentDate();
   if (range === 'today') from = localToday;
   else if (range === 'week') {
-    const d = new Date(`${localToday}T00:00:00`);
-    d.setDate(d.getDate() - 7);
+    const [year, month, day] = localToday.split('-').map(Number);
+    const d = new Date(Date.UTC(year, month - 1, day));
+    d.setUTCDate(d.getUTCDate() - 6);
     from = d.toISOString().slice(0, 10);
   } else if (range === 'month') from = currentMonth() + '-01';
   else if (range === 'year') from = currentDate().slice(0, 4) + '-01-01';
@@ -77,21 +78,26 @@ router.get('/period/:range', (req, res) => {
 
   const to = currentDate();
 
+  const income = Number(db.prepare(`
+    SELECT COALESCE(SUM(amount),0) AS total FROM income_entries
+    WHERE income_date BETWEEN ? AND ? AND source IN ('manual','legacy')
+  `).get(from, to).total || 0);
+
   const total = db.prepare(`
     SELECT COALESCE(SUM(amount),0) AS total FROM expenses
     WHERE expense_date BETWEEN ? AND ?
   `).get(from, to).total;
 
   const byCategory = db.prepare(`
-    SELECT c.name, SUM(e.amount) AS total, COUNT(*) AS count
-    FROM expenses e JOIN categories c ON c.id = e.category_id
+    SELECT COALESCE(c.name,'ไม่ระบุ') AS name, SUM(e.amount) AS total, COUNT(*) AS count
+    FROM expenses e LEFT JOIN categories c ON c.id = e.category_id
     WHERE e.expense_date BETWEEN ? AND ?
     GROUP BY c.id ORDER BY total DESC
   `).all(from, to);
 
   const topExpense = db.prepare(`
     SELECT e.*, c.name AS category_name FROM expenses e
-    JOIN categories c ON c.id = e.category_id
+    LEFT JOIN categories c ON c.id = e.category_id
     WHERE e.expense_date BETWEEN ? AND ?
     ORDER BY e.amount DESC LIMIT 1
   `).get(from, to);
@@ -102,7 +108,7 @@ router.get('/period/:range', (req, res) => {
     GROUP BY expense_date ORDER BY expense_date ASC
   `).all(from, to);
 
-  res.json({ range, from, to, total, byCategory, topExpense, dailyTrend });
+  res.json({ range, from, to, income, total, byCategory, topExpense, dailyTrend });
 });
 
 module.exports = router;
