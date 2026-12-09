@@ -12,10 +12,10 @@ const LABELS = {
 
 function normalizeType(type) { return TYPES.has(String(type)) ? String(type) : 'other'; }
 function list(month) {
-  return db.prepare(`SELECT * FROM income_entries WHERE month=? ORDER BY income_date DESC, id DESC`).all(month);
+  return db.prepare(`SELECT * FROM income_entries WHERE month=? AND source IN ('manual','legacy') ORDER BY income_date DESC, id DESC`).all(month);
 }
 function total(month) {
-  return Number(db.prepare('SELECT COALESCE(SUM(amount),0) AS amount FROM income_entries WHERE month=?').get(month).amount || 0);
+  return Number(db.prepare("SELECT COALESCE(SUM(amount),0) AS amount FROM income_entries WHERE month=? AND source IN ('manual','legacy')").get(month).amount || 0);
 }
 
 router.get('/current', (req, res) => {
