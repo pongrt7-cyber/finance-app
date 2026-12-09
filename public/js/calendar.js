@@ -69,7 +69,7 @@
       const date = year + '-' + String(monthIndex + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
       const amount = daily.get(date) || 0;
       const level = levelFor(amount, average);
-      html += '<button type="button" class="calendar-day spend-lvl-' + level + '" data-calendar-date="' + date + '" aria-label="' + day + ' ' + money(amount) + '" title="' + date + ' · ' + money(amount) + '">' +
+      html += '<button type="button" class="calendar-day spend-lvl-' + level + '" style="--day-index:' + (day - 1) + '" data-calendar-date="' + date + '" aria-label="' + day + ' ' + money(amount) + '" title="' + date + ' · ' + money(amount) + '">' +
         '<span class="calendar-day-number">' + day + '</span>' +
         '<span class="calendar-day-amount">' + (amount > 0 ? money(amount) : '—') + '</span>' +
       '</button>';
