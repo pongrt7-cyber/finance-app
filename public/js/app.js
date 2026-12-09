@@ -117,7 +117,7 @@ async function loadDashboard() {
     setText('dashExpense', fmt(d.totalExpense));
     setText('dashExpenseHistoryAmount', fmt(d.totalExpense));
     setText('dashRemainStat', fmt(d.remaining));
-    setText('dashSavingsPct', d.salary > 0 ? (Math.max(0, d.remaining) / d.salary * 100).toFixed(0) + '%' : '0%');
+    setText('dashSavingsPct', d.totalIncome > 0 ? (Math.max(0, d.remaining) / d.totalIncome * 100).toFixed(0) + '%' : '0%');
     setText('dashUsedPct', `ใช้ไป ${d.usedPct}%`);
     const usedBar = document.getElementById('dashUsedBar');
     if (usedBar) usedBar.style.width = Math.min(Math.max(d.usedPct, 0), 100) + '%';
