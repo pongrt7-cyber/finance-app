@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="css/income.css">
 <link rel="stylesheet" href="css/future-ui.css?v=20261210-sitefx1">
 <link rel="stylesheet" href="css/mobile-experience.css?v=20261210-mobile1">
+<link rel="stylesheet" href="css/dashboard-experience.css?v=20261210-dashboard1">
 </head>
 <body>
 
@@ -50,16 +51,26 @@
         <div class="ticket-notch ticket-notch-r"></div>
         <p class="ticket-label">ยอดคงเหลือเดือนนี้</p>
         <p class="ticket-amount" id="dashRemaining">฿0</p>
-        <div class="ticket-row">
-          <span>รายรับรวม <b id="dashSalary">฿0</b></span>
-          <span id="dashUsedPct">ใช้ไป 0%</span>
+        <div class="ticket-metrics" aria-label="สรุปรายรับและรายจ่าย">
+          <div class="ticket-metric">
+            <span>รายรับรวม</span>
+            <strong id="dashSalary">฿0</strong>
+          </div>
+          <div class="ticket-metric">
+            <span>ใช้ไปแล้ว</span>
+            <strong id="dashExpenseHistoryAmount">฿0</strong>
+          </div>
+        </div>
+        <div class="ticket-progress-heading">
+          <span>สัดส่วนการใช้รายรับ</span>
+          <b id="dashUsedPct">ใช้ไป 0%</b>
         </div>
         <div class="ticket-bar"><div id="dashUsedBar" class="ticket-bar-fill"></div></div>
         <button id="dashExpenseHistoryBtn" class="ticket-expense-link" type="button" aria-expanded="false" aria-controls="dashboardExpenseHistory">
-          <span class="ticket-expense-copy"><span>&#3651;&#3594;&#3657;&#3652;&#3611;&#3649;&#3621;&#3657;&#3623;</span><small>&#3604;&#3641;&#3619;&#3634;&#3618;&#3592;&#3656;&#3634;&#3618;&#3649;&#3618;&#3585;&#3605;&#3634;&#3617;&#3623;&#3633;&#3609;</small></span>
-          <strong id="dashExpenseHistoryAmount">&#3647;0</strong><span class="ticket-expense-chevron" aria-hidden="true">&#8250;</span>
+          <span class="ticket-expense-copy"><span>ดูรายละเอียดรายจ่าย</span><small>แยกตามวันและรายการที่บันทึก</small></span>
+          <span class="ticket-expense-chevron" aria-hidden="true">&#8250;</span>
         </button>
-        <p class="ticket-sub">ใช้ได้อีกวันละ ~<b id="dashDailyBudget">฿0</b></p>
+        <p class="ticket-sub">งบใช้ได้เฉลี่ยอีกวันละ ~<b id="dashDailyBudget">฿0</b></p>
       </div>
 
       <section id="dashboardExpenseHistory" class="dashboard-expense-history card hidden" aria-label="&#3619;&#3634;&#3618;&#3592;&#3656;&#3634;&#3618;&#3649;&#3618;&#3585;&#3605;&#3634;&#3617;&#3623;&#3633;&#3609;">
