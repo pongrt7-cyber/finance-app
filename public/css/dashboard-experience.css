@@ -1,0 +1,73 @@
+/* Dashboard information hierarchy: balance first, income/spend second, detail on tap. */
+.ticket-metrics {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  margin:14px 0 13px;
+}
+.ticket-metric {
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  min-width:0;
+  padding:11px 12px;
+  border:1px solid #e9eee7;
+  border-radius:12px;
+  background:#f7f9f6;
+}
+.ticket-metric span {
+  color:#879087;
+  font-size:11px;
+  font-weight:500;
+}
+.ticket-metric strong {
+  color:#35463a;
+  font:600 15px 'IBM Plex Mono',monospace;
+  overflow-wrap:anywhere;
+}
+.ticket-metric:last-child strong { color:#a95c53; }
+.ticket-progress-heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin:0 1px 7px;
+  color:#89918a;
+  font-size:11px;
+}
+.ticket-progress-heading b {
+  color:#5b705e;
+  font:600 11px 'IBM Plex Mono',monospace;
+  white-space:nowrap;
+}
+.ticket-expense-link {
+  justify-content:space-between;
+  margin-top:13px;
+  padding:12px 13px;
+  transition:background-color .16s ease,border-color .16s ease,transform .12s ease;
+}
+.ticket-expense-copy { min-width:0; }
+.ticket-expense-copy>span { color:#344438; }
+.ticket-expense-copy small { line-height:1.45; }
+.ticket-expense-chevron { flex:0 0 auto; margin-left:8px; }
+.ticket-sub {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:4px;
+  font-size:11px;
+}
+.ticket-sub b {
+  font:600 12px 'IBM Plex Mono',monospace;
+}
+
+@media(max-width:560px) {
+  .ticket-metrics { gap:8px; margin:12px 0; }
+  .ticket-metric { padding:10px 11px; border-radius:11px; }
+  .ticket-metric strong { font-size:14px; }
+  .ticket-progress-heading { font-size:10.5px; }
+  .ticket-expense-link { margin-top:11px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .ticket-expense-link { transition:none; }
+}
