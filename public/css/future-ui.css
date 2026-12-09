@@ -384,3 +384,108 @@ body { font-family:'Sarabun',sans-serif; letter-spacing:0; }
 }
 
 .spending-calendar-card,.monthly-insights .monthly-extra-section{transition:transform .18s ease,box-shadow .18s ease;}
+
+
+/* Site-wide motion system — subtle feedback across every screen */
+@keyframes siteViewEnter {
+  from { opacity:0; transform:translate3d(0,9px,0); }
+  to { opacity:1; transform:translate3d(0,0,0); }
+}
+@keyframes siteCardEnter {
+  from { opacity:0; transform:translate3d(0,8px,0) scale(.992); }
+  to { opacity:1; transform:translate3d(0,0,0) scale(1); }
+}
+@keyframes siteModalEnter {
+  from { opacity:0; transform:translate3d(0,15px,0) scale(.985); }
+  to { opacity:1; transform:translate3d(0,0,0) scale(1); }
+}
+@keyframes siteToastEnter {
+  from { opacity:0; transform:translate3d(0,10px,0) scale(.98); }
+  to { opacity:1; transform:translate3d(0,0,0) scale(1); }
+}
+@keyframes siteNavPop {
+  0% { transform:scale(.88); }
+  65% { transform:scale(1.10); }
+  100% { transform:scale(1); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Each screen settles in softly when selected. */
+  .view:not(.hidden) {
+    animation:siteViewEnter .28s cubic-bezier(.2,.7,.2,1) both;
+  }
+  #view-dashboard:not(.hidden) > .ticket,
+  #view-dashboard:not(.hidden) > .card,
+  #view-dashboard:not(.hidden) > .quick-actions,
+  #view-stats:not(.hidden) > .card,
+  #view-settings:not(.hidden) > .card {
+    animation:siteCardEnter .34s cubic-bezier(.2,.7,.2,1) both;
+  }
+  #view-dashboard:not(.hidden) > :nth-child(2),
+  #view-stats:not(.hidden) > :nth-child(2),
+  #view-settings:not(.hidden) > :nth-child(2) { animation-delay:.045s; }
+  #view-dashboard:not(.hidden) > :nth-child(3),
+  #view-stats:not(.hidden) > :nth-child(3),
+  #view-settings:not(.hidden) > :nth-child(3) { animation-delay:.09s; }
+  #view-dashboard:not(.hidden) > :nth-child(4) { animation-delay:.135s; }
+
+  /* Cards respond to the pointer on desktop without moving constantly. */
+  .card,.dashboard-stat,.ticket,.gmail-connect-card,.gmail-scan-progress,.goal-card {
+    transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+  }
+  /* Buttons and controls have a small press response. */
+  button:not(:disabled),a.btn-primary,a.btn-secondary,.tag-btn,.seg-btn,.modal-tab {
+    transition:transform .14s ease,box-shadow .16s ease,background-color .16s ease,border-color .16s ease,color .16s ease,filter .16s ease;
+  }
+  button:active:not(:disabled),a.btn-primary:active,a.btn-secondary:active,.tag-btn:active,.seg-btn:active,.modal-tab:active {
+    transform:scale(.975);
+  }
+  .field-input,select.field-input,textarea.field-input {
+    transition:border-color .16s ease,box-shadow .16s ease,background-color .16s ease,transform .16s ease;
+  }
+  .field-input:focus,select.field-input:focus,textarea.field-input:focus {
+    transform:translateY(-1px);
+  }
+
+  /* Primary navigation feedback. */
+  .nav-btn .nav-icon { transition:transform .18s cubic-bezier(.2,.7,.2,1),color .18s ease; }
+  .nav-btn.active .nav-icon { animation:siteNavPop .28s cubic-bezier(.2,.7,.2,1) both; }
+  .nav-btn:active .nav-icon { transform:scale(.9); }
+
+  /* Overlays, menus and notifications arrive smoothly. */
+  .modal-overlay:not(.hidden) { animation:siteViewEnter .2s ease both; }
+  .modal-overlay:not(.hidden) .modal-sheet { animation:siteModalEnter .28s cubic-bezier(.2,.7,.2,1) both; }
+  #latestBoxPanel:not(.hidden),#categoryMenu:not(.hidden) {
+    animation:siteModalEnter .2s cubic-bezier(.2,.7,.2,1) both;
+    transform-origin:top right;
+  }
+  .toast { animation:siteToastEnter .22s cubic-bezier(.2,.7,.2,1) both; }
+  #dashboardExpenseHistory:not(.hidden) { animation:siteCardEnter .24s ease both; }
+}
+@media (hover:hover) and (prefers-reduced-motion: no-preference) {
+  .card:hover,.dashboard-stat:hover,.ticket:hover,.gmail-connect-card:hover,.goal-card:hover {
+    transform:translateY(-2px);
+    box-shadow:0 10px 26px rgba(31,42,33,.075);
+  }
+  button:hover:not(:disabled),a.btn-primary:hover,a.btn-secondary:hover {
+    filter:brightness(1.015);
+  }
+  .nav-btn:hover .nav-icon { transform:translateY(-2px); }
+  .tag-btn:hover,.seg-btn:hover,.modal-tab:hover { transform:translateY(-1px); }
+}
+button:focus-visible,a:focus-visible,.field-input:focus-visible {
+  outline:2px solid rgba(91,128,96,.55);
+  outline-offset:2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .view:not(.hidden),#view-dashboard:not(.hidden) > *,
+  #view-stats:not(.hidden) > *,#view-settings:not(.hidden) > *,
+  .modal-overlay:not(.hidden),.modal-overlay:not(.hidden) .modal-sheet,
+  #latestBoxPanel:not(.hidden),#categoryMenu:not(.hidden),
+  .toast,#dashboardExpenseHistory:not(.hidden),.nav-btn.active .nav-icon {
+    animation:none!important;
+  }
+  .card,.dashboard-stat,.ticket,.gmail-connect-card,.gmail-scan-progress,.goal-card,
+  button,a,.tag-btn,.seg-btn,.modal-tab,.field-input,select.field-input,textarea.field-input {
+    transition:none!important;
+  }
+}
