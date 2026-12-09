@@ -382,3 +382,5 @@ body { font-family:'Sarabun',sans-serif; letter-spacing:0; }
     transition:none!important;
   }
 }
+
+.spending-calendar-card,.monthly-insights .monthly-extra-section{transition:transform .18s ease,box-shadow .18s ease;}
