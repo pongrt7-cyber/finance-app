@@ -226,3 +226,52 @@ body { font-family:'Sarabun',sans-serif; letter-spacing:0; }
 .memo-rule-details .memo-rule-meta{margin:9px 0 11px}
 .memo-rule-details .memo-rule-edit{padding-top:11px}
 @media(max-width:560px){.memo-rule-trigger{padding:12px}.memo-rule-details{padding:0 12px 12px}.memo-rule-status{max-width:44%}.memo-rule-preview{font-size:12px}}
+
+
+/* Calendar insights — clearer visual hierarchy and lighter cards */
+.monthly-insights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start;margin-top:14px}
+.monthly-insights .monthly-extra-section{min-width:0;margin:0;padding:18px;border:1px solid #e7ebe5;border-radius:18px;background:#fff;box-shadow:0 5px 18px rgba(31,42,33,.035)}
+.insight-card-head{display:flex;align-items:center;gap:10px;margin:0 0 15px}
+.insight-card-index{display:grid;place-items:center;flex:0 0 32px;height:32px;border-radius:10px;background:#eef3ed;color:#54745b;font:600 11px 'IBM Plex Mono',monospace}
+.insight-card-head .card-title{margin:0;color:#29332c;font-size:14px}
+.insight-card-caption{display:block;margin-top:2px;color:#929a92;font-size:10.5px;line-height:1.4}
+.behavior-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.behavior-stat{display:flex;flex-direction:column;justify-content:space-between;gap:7px;min-width:0;min-height:72px;padding:11px 12px;border-radius:12px;background:#f6f8f5}
+.behavior-stat span{color:#89918a;font-size:10.5px;line-height:1.4}
+.behavior-stat strong{color:#29332c;font:600 15px 'IBM Plex Mono',monospace;overflow-wrap:anywhere}
+.behavior-stat-5{grid-column:1/-1;min-height:auto;flex-direction:row;align-items:center}
+.category-insight-list{display:flex;flex-direction:column;gap:13px}
+.category-insight-row{min-width:0}
+.category-insight-top{display:flex;align-items:center;gap:9px}
+.category-insight-rank{display:grid;place-items:center;width:25px;height:25px;flex:0 0 25px;border-radius:8px;background:#f0f3ef;color:#657969;font:600 10px 'IBM Plex Mono',monospace}
+.category-insight-copy,.merchant-insight-copy{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.category-insight-copy strong,.merchant-insight-copy strong{color:#303a32;font-size:12.5px;font-weight:600;overflow-wrap:anywhere}
+.category-insight-copy span,.merchant-insight-copy span{color:#929a92;font-size:10px}
+.category-insight-top>b{flex:0 0 auto;color:#29332c;font:600 12px 'IBM Plex Mono',monospace}
+.category-insight-track,.year-trend-track{height:6px;margin:8px 0 0 34px;border-radius:10px;background:#edf1eb;overflow:hidden}
+.category-insight-track span,.year-trend-track span{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#a4bba5,#6f8c73)}
+.merchant-insight-list{display:flex;flex-direction:column;gap:0;margin:0;padding:0;list-style:none}
+.merchant-insight-list li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #eff2ed}
+.merchant-insight-list li:first-child{padding-top:1px}
+.merchant-insight-list li:last-child{padding-bottom:1px;border-bottom:0}
+.merchant-insight-rank{display:grid;place-items:center;width:30px;height:30px;flex:0 0 30px;border-radius:10px;background:#f5f7f3;color:#748575;font:600 10px 'IBM Plex Mono',monospace}
+.merchant-insight-list li:first-child .merchant-insight-rank{background:#eaf1e9;color:#426849}
+.merchant-insight-list li>b{flex:0 0 auto;color:#29332c;font:600 12px 'IBM Plex Mono',monospace}
+.year-trend-list{display:flex;flex-direction:column;gap:13px}
+.year-trend-row{min-width:0}
+.year-trend-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.year-trend-top strong{color:#48544a;font-size:11.5px;font-weight:600}
+.year-trend-top b{color:#29332c;font:600 12px 'IBM Plex Mono',monospace}
+.year-trend-track{margin:6px 0 5px;height:5px}
+.year-trend-meta{display:flex;justify-content:space-between;gap:8px;color:#929a92;font-size:9.5px}
+.monthly-toolbar{padding:9px;background:#fff;border:1px solid #e7ebe5;border-radius:15px;box-shadow:0 4px 14px rgba(31,42,33,.025)}
+.monthly-toolbar .field-input{border:0;background:#f6f8f5;text-align:center;font-size:13px;font-weight:600}
+.month-arrow{border:0;background:#f2f5f1;color:#4c6851;border-radius:11px;font-weight:600}
+.spending-calendar-card{border-radius:20px!important;border-color:#e5ebe3!important;box-shadow:0 7px 22px rgba(31,42,33,.045)!important}
+@media(max-width:640px){
+  .monthly-insights{grid-template-columns:minmax(0,1fr);gap:11px}
+  .monthly-insights .monthly-extra-section{padding:16px;border-radius:16px}
+  .behavior-grid{gap:7px}
+  .behavior-stat{min-height:66px;padding:10px}
+  .behavior-stat strong{font-size:14px}
+}
