@@ -1,6 +1,6 @@
 function classifyMerchant(merchantName = '') {
   const t = String(merchantName || '').normalize('NFC').trim().toLowerCase();
-  if (!t || /^(?:ของใช้|สินค้า|อื่นๆ|ไม่ระบุ|รายจ่าย|payment|transfer|transaction|unknown)$/i.test(t) || /^(?:โอนไป|โอนจาก|รายการโอน|ชำระเงิน)(?:\\s|$)/i.test(t)) {
+  if (!t || /^(?:ของใช้|สินค้า|อื่นๆ|ไม่ระบุ|รายจ่าย|payment|transfer|transaction|unknown)$/i.test(t) || /^(?:โอนไป|โอนจาก|รายการโอน|ชำระเงิน)(?:\s|$)/i.test(t)) {
     return 'อื่นๆ';
   }
 
@@ -10,9 +10,9 @@ function classifyMerchant(merchantName = '') {
   if (/shopee|lazada|amazon|shopping|ของใช้|สินค้า|ช้อป/i.test(t)) return 'ของใช้';
   if (/fuel|gas station|ptt|น้ำมัน|ปั๊ม/i.test(t)) return 'ค่าน้ำมัน';
   if (/netflix|spotify|youtube premium|subscription|สมาชิก|สตรีม/i.test(t)) return 'อื่นๆ';
-  if (/phone|mobile|internet|\\bais\\b|\\btrue\\b|dtac|ค่าโทร|อินเทอร์เน็ต|โทรศัพท์/i.test(t)) return 'ค่าเน็ต';
+  if (/phone|mobile|internet|\bais\b|\btrue\b|dtac|ค่าโทร|อินเทอร์เน็ต|โทรศัพท์/i.test(t)) return 'ค่าเน็ต';
   if (/rent|ค่าเช่า|ค่าห้อง/i.test(t)) return 'ค่าห้อง';
-  if (/computer|laptop|iphone|ipad|\\bit\\b|อุปกรณ์ไอที/i.test(t)) return 'อุปกรณ์ไอที';
+  if (/computer|laptop|iphone|ipad|\bit\b|อุปกรณ์ไอที/i.test(t)) return 'อุปกรณ์ไอที';
   if (/shirt|clothes|เสื้อผ้า|เครื่องแต่งกาย/i.test(t)) return 'เสื้อผ้า';
   if (/game|gaming|เกม/i.test(t)) return 'เกม';
   return 'อื่นๆ';
