@@ -22,7 +22,7 @@
       '</div>' +
       '<div id="spendingCalendarGrid" class="spending-calendar-grid" aria-label="ปฏิทินรายจ่ายรายเดือน"></div>' +
       '<div id="spendingCalendarDetail" class="calendar-day-detail"><p class="empty-note">เลือกวันที่ในปฏิทินเพื่อดูรายการที่จ่ายในวันนั้น</p></div>';
-    const anchor = view.querySelector('.health-card');
+    const anchor = view.querySelector('.monthly-insights');
     if (anchor) anchor.before(card);
     else view.appendChild(card);
 
