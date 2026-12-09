@@ -58,6 +58,9 @@ router.get('/reconciliation', (req, res) => {
 router.delete('/imported/:id', (req, res) => {
   const row = db.prepare('SELECT id, gmail_id, kind, expense_id FROM imported_emails WHERE id=?').get(req.params.id);
   if (!row) return res.status(404).json({ error: 'ไม่พบประวัติ Gmail' });
+  if (row.kind === 'income') {
+    return res.status(409).json({ error: 'รายการรายรับจาก Gmail ยังไม่มีการเชื่อมรหัสกับรายการรายรับ จึงไม่สามารถลบประวัติแล้วสแกนซ้ำได้อย่างปลอดภัย' });
+  }
   db.prepare('DELETE FROM imported_emails WHERE id=?').run(row.id);
   res.json({ success: true, gmailId: row.gmail_id, kind: row.kind });
 });

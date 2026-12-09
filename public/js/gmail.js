@@ -293,11 +293,14 @@
 
       state.scanning = false;
       const scanInfo = document.getElementById('gmailScanInfo');
+      const diagnostics = d.scanDiagnostics || {};
       scanInfo.innerHTML = `
         <span class="gmail-chip"><b>อีเมลที่พบ</b> ${state.scanned.toLocaleString()}</span>
         <span class="gmail-chip"><b>บันทึกใหม่</b> ${saved.toLocaleString()}</span>
         <span class="gmail-chip"><b>รายการซ้ำ</b> ${duplicates.toLocaleString()}</span>
-        <span class="gmail-chip"><b>ต้องตรวจ</b> ${state.messages.length.toLocaleString()}</span>`;
+        <span class="gmail-chip"><b>ต้องตรวจ</b> ${state.messages.length.toLocaleString()}</span>
+        <span class="gmail-chip"><b>ไม่เข้าเงื่อนไข</b> ${Number(diagnostics.rejectedTotal || 0).toLocaleString()}</span>
+        ${diagnostics.truncated ? '<span class="gmail-chip gmail-chip-warning">ผลค้นหาบางแหล่งถึงขีดจำกัด 1,000 อีเมล</span>' : ''}`;
       renderScanProgress({
         status: 'done',
         stage: 'เสร็จสิ้น',
@@ -374,6 +377,7 @@
           <span>· ${esc(m.category)}</span>
           ${m.merchant ? `<span>· ${esc(m.merchant)}</span>` : ''}
           <span>· ความมั่นใจ ${m.confidence === 'high' ? 'สูง' : m.confidence === 'medium' ? 'ปานกลาง' : 'ต่ำ'}</span>
+          ${m.reviewReason ? `<span>· ${esc(m.reviewReason)}</span>` : ''}
           ${m.reviewOnly ? '<span>· ต้องตรวจสอบ</span>' : ''}
         </div>
         <details><summary>รายละเอียดอีเมล</summary><p style="white-space:pre-wrap;font-size:13px;max-height:260px;overflow:auto">${esc(m.detail)}</p></details>

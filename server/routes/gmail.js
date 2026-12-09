@@ -397,6 +397,7 @@ async function listMessages(gmail, q, maxResults = 100) {
     }
     pageToken = response.data.nextPageToken;
   } while (pageToken && ids.size < hardCap);
+  ids.truncated = Boolean(pageToken && ids.size >= hardCap);
   return ids;
 }
 
@@ -637,6 +638,7 @@ router.get('/messages', async (req, res) => {
       });
       return listMessages(gmail, q, 100);
     }));
+    const searchTruncated = searchResults.some(found => found.truncated);
     for (const found of searchResults) {
       for (const [id, message] of found) ids.set(id, message);
     }
@@ -657,6 +659,9 @@ router.get('/messages', async (req, res) => {
       `).all().map(r => r.gmail_id)
     );
     let processed = 0;
+    let skippedAlreadyImported = 0;
+    const rejected = { outOfMonth: 0, statement: 0, missingAmount: 0, missingType: 0, noTransactionEvidence: 0 };
+    const byBank = { ttb: 0, kplus: 0, scb: 0, unknown: 0 };
     let quotaError = null;
     let workerError = null;
     const messages = Array.from(ids.values());
@@ -670,6 +675,7 @@ router.get('/messages', async (req, res) => {
 
         if (importedIds.has(message.id)) {
           processed++;
+          skippedAlreadyImported++;
           setScanProgress(scanId, {
             stage: 'วิเคราะห์',
             message: `ข้ามรายการที่นำเข้าแล้ว ${processed}/${ids.size}`,
@@ -701,21 +707,37 @@ router.get('/messages', async (req, res) => {
           percent: ids.size ? 40 + Math.round((processed / ids.size) * 55) : 95,
           current: processed, total: ids.size, scanId
         });
+        byBank[candidate.bank || 'unknown']++;
         // After widening the Gmail search by one day, use the transaction date parsed
         // from the email as the final month boundary so adjacent-month emails stay out.
         if (from && to && candidate.date) {
           const targetMonth = from.slice(0, 7);
           const transactionMonth = (dateText(candidate.date) || '').slice(0, 7);
-          if (transactionMonth !== targetMonth) continue;
+          if (transactionMonth !== targetMonth) { rejected.outOfMonth++; continue; }
         }
         const statement = /monthly statement|account statement|trade statement|order history|ใบแจ้งยอด|สรุปรายการลงทุน/i.test(`${candidate.subject} ${candidate.detail}`);
+        if (statement) { rejected.statement++; continue; }
+        if (candidate.amount == null) { rejected.missingAmount++; continue; }
+        if (!candidate.type) { rejected.missingType++; continue; }
         const transactionEvidence = /successfully|processed successfully|transaction date|amount\s*:/i.test(candidate.detail || '') || /payment|transfer|transaction|เงินเข้า|เงินออก|โอน|ชำระ|จ่าย|ถอน|ฝาก|ซื้อ|รายการ/i.test(`${candidate.subject || ''} ${candidate.detail || ''}`);
-        if (candidate.amount != null && candidate.type && candidate.bank && !statement && transactionEvidence) {
-          if (candidate.score >= 8 && candidate.dateSource === 'transaction') candidate.confidence = 'high';
-          else if (candidate.score >= 6) candidate.confidence = 'medium';
-          else candidate.confidence = 'low';
-          if (candidate.confidence === 'high') candidates.push(candidate);
-          else reviewCandidates.push(candidate);
+        if (!transactionEvidence) { rejected.noTransactionEvidence++; continue; }
+
+        // Unknown-bank notices are kept for manual review, never auto-imported.
+        if (!candidate.bank) {
+          candidate.confidence = 'low';
+          candidate.reviewReason = 'ระบบยังระบุธนาคารไม่ได้';
+          reviewCandidates.push(candidate);
+          continue;
+        }
+        if (candidate.score >= 8 && candidate.dateSource === 'transaction') candidate.confidence = 'high';
+        else if (candidate.score >= 6) candidate.confidence = 'medium';
+        else candidate.confidence = 'low';
+        if (candidate.confidence === 'high') candidates.push(candidate);
+        else {
+          candidate.reviewReason = candidate.dateSource !== 'transaction'
+            ? 'วันที่อิงวันที่ได้รับอีเมล ต้องตรวจสอบวันที่ธุรกรรม'
+            : 'ข้อมูลยังไม่ครบพอสำหรับบันทึกอัตโนมัติ';
+          reviewCandidates.push(candidate);
         }
       }
     };
@@ -747,9 +769,11 @@ router.get('/messages', async (req, res) => {
     // can otherwise crowd out another bank such as SCB completely.
     candidates.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
     reviewCandidates.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+    const rejectedTotal = Object.values(rejected).reduce((sum, count) => sum + count, 0);
     const result = { messages: candidates.slice(0, 500), review: reviewCandidates.slice(0, 500), scanned: ids.size,
-      scanDiagnostics: { elapsedMs: Date.now() - scanStartedAt, fetched: processed, skippedAlreadyImported: importedIds.size,
-        candidates: candidates.length, review: reviewCandidates.length } };
+      scanDiagnostics: { elapsedMs: Date.now() - scanStartedAt, fetched: processed - skippedAlreadyImported,
+        skippedAlreadyImported, candidates: candidates.length, review: reviewCandidates.length,
+        rejected, rejectedTotal, byBank, truncated: searchTruncated } };
     console.info('Gmail scan completed:', result.scanDiagnostics);
     setScanProgress(scanId, {
       status: 'done', stage: 'เสร็จสิ้น',
