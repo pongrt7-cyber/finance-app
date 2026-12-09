@@ -312,8 +312,7 @@
       render();
       if (saved) {
         if (typeof loadDashboard === 'function') loadDashboard();
-        if (typeof loadStats === 'function') loadStats('month');
-      }
+        }
     } catch (e) {
       if (e.status === 429) {
         renderScanProgress({
@@ -398,7 +397,6 @@
       state.review = state.review.filter(x => x !== m);
       render();
       if (typeof loadDashboard === 'function') loadDashboard();
-      if (typeof loadStats === 'function') loadStats('month');
     } catch (e) { alert(e.message); }
   };
 
