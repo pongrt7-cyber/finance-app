@@ -18,7 +18,7 @@ function daysPassedInMonth(month) {
 // Dashboard summary for current month
 router.get('/dashboard', (req, res) => {
   const month = currentMonth();
-  const income = db.prepare('SELECT COALESCE(SUM(amount),0) AS amount FROM income_entries WHERE month = ?').get(month);
+  const income = db.prepare("SELECT COALESCE(SUM(amount),0) AS amount FROM income_entries WHERE month = ? AND (source = 'manual' OR source = 'legacy')").get(month);
   const salary = Number(income?.amount || 0);
 
   const totalRow = db.prepare(`
